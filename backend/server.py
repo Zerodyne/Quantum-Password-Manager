@@ -159,12 +159,6 @@ async def generate_recovery(req: RecoveryCodesRequest):
         await db.recovery_codes.insert_many(docs)
     return {"codes": codes}
 
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
 
 # Include the router in the main app
 app.include_router(api_router)
