@@ -27,8 +27,8 @@ function Header({ onToggleTheme, isLight }) {
   return (
     <header className="dark-header">
       <div className="flex items-center gap-3">
-        <img className="dark-logo" src="https://avatars.githubusercontent.com/in/1201222?s=60&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" alt="Quantum-Pass" />
-        <span className="text-xl font-semibold">Quantum‑Pass</span>
+        <img className="dark-logo" src="https://avatars.githubusercontent.com/in/1201222?s=60&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" alt="QuantSafe" />
+        <span className="text-xl font-semibold">QuantSafe</span>
       </div>
       <nav className="dark-nav">
         {nav.map((n) => (
@@ -309,7 +309,7 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-        <div className="text-sm">© {new Date().getFullYear()} Quantum‑Pass. All rights reserved.</div>
+        <div className="text-sm">© {new Date().getFullYear()} QuantSafe. All rights reserved.</div>
         <div className="flex items-center gap-4 text-sm">
           <a href="#security" className="dark-nav-link">Security</a>
           <a href="#features" className="dark-nav-link">Features</a>

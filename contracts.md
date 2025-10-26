@@ -1,4 +1,4 @@
-# API Contracts for Quantum-Pass (Phase 1)
+# API Contracts for QuantSafe (Phase 1)
 
 Scope: Implement minimal Auth + Settings + Recovery Codes to back the current UI. All routes are prefixed with /api.
 
@@ -7,7 +7,7 @@ Base URL
 - Backend: runs at 0.0.0.0:8001 (do not hardcode in code)
 
 Collections
-- users: { id: string (uuid), email: str, username: str, password_hash: str, biometrics_enabled: bool, qrng_enabled: bool, created_at: ISOString }
+- users: { id: string (uuid), email: str, username: str, password_hash: str, biometrics_enabled: bool, qrng_enabled: bool, created_at: ISOString, provider?: string, provider_ids?: object, avatar?: string, email_verified?: bool, name?: string }
 - recovery_codes: { user_id: string, code_hash: string, used: bool, created_at: ISOString }
 
 Endpoints
@@ -29,13 +29,7 @@ Endpoints
    Request: { user_id: string, biometrics_enabled: boolean, qrng_enabled: boolean }
    Response: { ok: true }
 
-Notes
-- Password hashing: Argon2 via argon2-cffi; verify on login.
-- Recovery codes: store Argon2 hashes in DB; send plaintext only in response of generation.
-- Frontend already calls these endpoints from AuthPanel.jsx.
-- Existing /api/ (hello) and /api/status* remain as-is.
-
-Integration Plan
-- Frontend AuthPanel is live and uses the above endpoints.
-- No change to other mocked parts (waitlist, generator, settings preview) yet.
-- After backend confirmed, we can extend to sessions/JWT, social logins, etc.
+OAuth (Phase 2 - Managed Auth)
+- Session model: HTTP-only cookie JWT
+- Extended fields: avatar, email_verified, provider_ids, name
+- Callback routes planned: /api/auth/oauth/google/callback, /microsoft/callback, /apple/callback

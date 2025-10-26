@@ -1,8 +1,8 @@
-// Mock data for Quantum-Pass landing (front-end only)
+// Mock data for QuantSafe landing (front-end only)
 // NOTE: This is MOCK data for UI only. Replace with backend integration later.
 
 export const hero = {
-  title: "Quantum-Pass",
+  title: "QuantSafe",
   subtitle:
     "Post-quantum password and identity security that protects today — and the quantum future.",
   ctaPrimary: "Get Early Access",
@@ -55,7 +55,7 @@ export const smartFeatures = [
 
 export const faqs = [
   {
-    q: "How is Quantum‑Pass post‑quantum secure?",
+    q: "How is QuantSafe post‑quantum secure?",
     a: "We use Kyber‑512 for key exchange and Dilithium‑2 signatures, combined with client‑side AES, Argon2 KDF, SHA‑3 hashing, and QRNG entropy."
   },
   {
