@@ -6,16 +6,14 @@ import { Toaster, toast } from "sonner";
 import { Button } from "./components/ui/button";
 import { Card, CardContent } from "./components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./components/ui/accordion";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./components/ui/table";
+// Removed table components to avoid invalid DOM wrappers inside <table> causing hydration errors
 import { Input } from "./components/ui/input";
 import { Slider } from "./components/ui/slider";
 import { Switch } from "./components/ui/switch";
-import { Separator } from "./components/ui/separator";
-import { Badge } from "./components/ui/badge";
 import {
   Shield, KeySquare, Fingerprint, CreditCard, ClipboardCheck, Wifi,
   Wallet, Lock, Globe, Activity, Notebook, AlertTriangle, Cpu, Brain, Search, Eye, Radar,
-  Copy, Check, Moon, Sun
+  Copy, Moon, Sun
 } from "lucide-react";
 
 import { hero, images, vaultCategories, securityStack, smartFeatures, faqs, nav } from "./mock";
@@ -148,23 +146,18 @@ function SecurityStack() {
     <section id="security" className="section">
       <h2 className="section-title">Security & Quantum Resistance</h2>
       <p className="section-sub">Defense in depth, designed for the quantum era.</p>
-      <div className="mt-4 overflow-hidden rounded-md border border-[color:var(--border-subtle)]">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[260px]">Security Layer</TableHead>
-              <TableHead>Technology</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {securityStack.map((row, idx) => (
-              <TableRow key={idx}>
-                <TableCell className="font-medium">{row.layer}</TableCell>
-                <TableCell>{row.tech}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      {/* Using div-based accessible grid to avoid invalid <div> wrappers inside real <table> */}
+      <div role="table" aria-label="Security stack" className="mt-4 rounded-md border border-[color:var(--border-subtle)] overflow-hidden">
+        <div role="row" className="grid grid-cols-2 bg-white/5 text-white/80">
+          <div role="columnheader" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">Security Layer</div>
+          <div role="columnheader" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">Technology</div>
+        </div>
+        {securityStack.map((row, idx) => (
+          <div role="row" key={idx} className="grid grid-cols-2 even:bg-white/3 hover:bg-white/10 transition-colors">
+            <div role="cell" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">{row.layer}</div>
+            <div role="cell" className="p-3 border-b border-[color:var(--border-subtle)]">{row.tech}</div>
+          </div>
+        ))}
       </div>
     </section>
   );
