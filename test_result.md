@@ -86,48 +86,60 @@ backend:
         comment: "Baseline endpoints present and unchanged."
   - task: "Register user (POST /api/auth/register)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented with Argon2 hashing and uniqueness checks."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Registration successful with proper validation. Returns user ID on success (200). Correctly rejects duplicate registrations with 409 status. Email/username uniqueness enforced. Password properly hashed with Argon2."
   - task: "Login user (POST /api/auth/login)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented email/username login with Argon2 verify."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Login working correctly. Returns user ID on valid credentials (200). Properly rejects wrong password (401) and unknown users (404). Supports both email and username login."
   - task: "Update settings (POST /api/auth/settings)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Simple update of biometrics/qrng flags."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Settings update working correctly. Returns {ok: true} on success. Verified database changes - biometrics_enabled and qrng_enabled flags properly toggled in MongoDB."
   - task: "Generate recovery codes (POST /api/auth/recovery-codes/generate)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Generates 10 codes and stores Argon2 hashes."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Recovery codes generation working perfectly. Returns exactly 10 codes (10-char alphanumeric). Verified in MongoDB: 10 hashed entries stored in recovery_codes collection with Argon2 hashing, used=false. Codes NOT stored in plaintext."
 
 frontend:
   - task: "Landing page + hero"
