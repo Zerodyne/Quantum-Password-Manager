@@ -25,6 +25,12 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+from argon2 import PasswordHasher
+from fastapi import HTTPException, status
+from typing import Optional
+import secrets
+import string
+
 
 # Define Models
 class StatusCheck(BaseModel):
