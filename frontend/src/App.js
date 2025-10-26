@@ -6,7 +6,6 @@ import { Toaster, toast } from "sonner";
 import { Button } from "./components/ui/button";
 import { Card, CardContent } from "./components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./components/ui/accordion";
-// Removed table components to avoid invalid DOM wrappers inside <table> causing hydration errors
 import { Input } from "./components/ui/input";
 import { Slider } from "./components/ui/slider";
 import { Switch } from "./components/ui/switch";
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { hero, images, vaultCategories, securityStack, smartFeatures, faqs, nav } from "./mock";
+import { AuthPanel } from "./components/AuthPanel";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -146,7 +146,6 @@ function SecurityStack() {
     <section id="security" className="section">
       <h2 className="section-title">Security & Quantum Resistance</h2>
       <p className="section-sub">Defense in depth, designed for the quantum era.</p>
-      {/* Using div-based accessible grid to avoid invalid <div> wrappers inside real <table> */}
       <div role="table" aria-label="Security stack" className="mt-4 rounded-md border border-[color:var(--border-subtle)] overflow-hidden">
         <div role="row" className="grid grid-cols-2 bg-white/5 text-white/80">
           <div role="columnheader" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">Security Layer</div>
@@ -346,6 +345,7 @@ function Home() {
       <Header onToggleTheme={() => setIsLight(v => !v)} isLight={isLight} />
       <main className="relative z-0">
         <Hero />
+        <AuthPanel />
         <SecurityStack />
         <VaultCategories />
         <FeatureCards />
