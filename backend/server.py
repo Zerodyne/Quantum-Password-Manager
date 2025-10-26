@@ -65,6 +65,90 @@ async def get_status_checks():
     # Exclude MongoDB's _id field from the query results
     status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
     
+
+# ===== Auth & Recovery Endpoints (Phase 1) =====
+class RegisterRequest(BaseModel):
+    email: str
+    username: str
+    password: str
+    biometrics_enabled: bool = False
+    qrng_enabled: bool = False
+
+class LoginRequest(BaseModel):
+    user: str  # email or username
+    password: str
+
+class SettingsRequest(BaseModel):
+    user_id: str
+    biometrics_enabled: bool
+    qrng_enabled: bool
+
+class RecoveryCodesRequest(BaseModel):
+    user_id: str
+
+ph = PasswordHasher()
+
+async def get_user_by_email_or_username(identifier: str) -> Optional[dict]:
+    return await db.users.find_one({"$or": [{"email": identifier}, {"username": identifier}]})
+
+@api_router.post("/auth/register")
+async def register(req: RegisterRequest):
+    # Ensure email/username uniqueness
+    exists = await db.users.find_one({"$or": [{"email": req.email}, {"username": req.username}]})
+    if exists:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email or username already exists")
+    pwd_hash = ph.hash(req.password)
+    user_doc = {
+        "id": str(uuid.uuid4()),
+        "email": req.email,
+        "username": req.username,
+        "password_hash": pwd_hash,
+        "biometrics_enabled": bool(req.biometrics_enabled),
+        "qrng_enabled": bool(req.qrng_enabled),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.users.insert_one(user_doc)
+    return {"id": user_doc["id"]}
+
+@api_router.post("/auth/login")
+async def login(req: LoginRequest):
+    user = await get_user_by_email_or_username(req.user)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    try:
+        ph.verify(user["password_hash"], req.password)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    return {"id": user["id"]}
+
+@api_router.post("/auth/settings")
+async def update_settings(req: SettingsRequest):
+    upd = {"$set": {
+        "biometrics_enabled": bool(req.biometrics_enabled),
+        "qrng_enabled": bool(req.qrng_enabled)
+    }}
+    res = await db.users.update_one({"id": req.user_id}, upd)
+    if res.matched_count == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return {"ok": True}
+
+@api_router.post("/auth/recovery-codes/generate")
+async def generate_recovery(req: RecoveryCodesRequest):
+    # Generate 10 codes of 10 chars (alnum)
+    alphabet = string.ascii_uppercase + string.digits
+    codes = ["".join(secrets.choice(alphabet) for _ in range(10)) for _ in range(10)]
+    # store hashes
+    await db.recovery_codes.delete_many({"user_id": req.user_id})
+    docs = [{
+        "user_id": req.user_id,
+        "code_hash": ph.hash(code),
+        "used": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    } for code in codes]
+    if docs:
+        await db.recovery_codes.insert_many(docs)
+    return {"codes": codes}
+
     # Convert ISO string timestamps back to datetime objects
     for check in status_checks:
         if isinstance(check['timestamp'], str):
