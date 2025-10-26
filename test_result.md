@@ -44,17 +44,17 @@
 ## metadata:
 ##   created_by: "main_agent"
 ##   version: "1.0"
-##   test_sequence: 0
+##   test_sequence: 2
 ##   run_ui: false
 ##
 ## test_plan:
 ##   current_focus:
-##     - "Task name 1"
-##     - "Task name 2"
+##     - "Backend auth endpoints E2E"
+##     - "Recovery codes generation and hashing"
 ##   stuck_tasks:
-##     - "Task name with persistent issues"
+##     - ""
 ##   test_all: false
-##   test_priority: "high_first"  # or "sequential" or "stuck_first"
+##   test_priority: "high_first"
 ##
 ## agent_communication:
 ##     -agent: "main"  # or "testing" or "user"
@@ -159,7 +159,7 @@ frontend:
     file: "/app/frontend/src/components/AuthPanel.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: true
         agent: "main"
@@ -168,19 +168,18 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 2
-  run_ui: false
+  test_sequence: 3
+  run_ui: true
 
 test_plan:
   current_focus:
-    - "Backend auth endpoints E2E"
-    - "Recovery codes generation and hashing"
+    - "Frontend AuthPanel happy path"
+    - "Hero buttons, waitlist, toggles"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Please test the backend endpoints listed above. Use /api prefix. Validate success and error paths (duplicate register, wrong password, missing user)."
-  - agent: "testing"
-    message: "✅ BACKEND TESTING COMPLETE: All 4 high-priority auth endpoints tested and working perfectly. Created comprehensive test suite (/app/backend_test.py) with 12 test cases covering success/error paths. Database verification confirms proper Argon2 hashing and data persistence. All endpoints return correct status codes and responses. Ready for production use."
+    message: "Please test the frontend. Validate: hero CTAs scroll, waitlist email validates & stores in localStorage, theme toggle, AuthPanel sign up -> sign in -> recovery code generation flow hitting backend, copy codes button, settings Save.
+Navigate to Security/Vault/Features anchors. Verify images load and hover/animations."
