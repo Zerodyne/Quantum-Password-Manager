@@ -19,6 +19,7 @@ const TIERS = [
 ];
 
 export default function SubscriptionPage() {
+  const { isLight, toggleTheme } = useTheme();
   const [cadence, setCadence] = useState('m');
   const [promo, setPromo] = useState('');
   const [seats, setSeats] = useState(5);
