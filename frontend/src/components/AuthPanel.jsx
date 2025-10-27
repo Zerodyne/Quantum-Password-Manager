@@ -156,8 +156,14 @@ export const AuthPanel = () => {
                   <div className="text-sm text-white/70">Strength</div>
                   <Progress value={passwordStrength} />
                   <div className="flex items-center gap-6 mt-2">
-                    <label className="flex items-center gap-2 text-sm"><Switch checked={biometrics} onCheckedChange={setBiometrics} /> Enable Biometrics</label>
-                    <label className="flex items-center gap-2 text-sm"><Switch checked={qrng} onCheckedChange={setQrng} /> Use QRNG</label>
+                    <div className="flex items-center gap-2 text-sm relative z-20">
+                      <Switch checked={biometrics} onCheckedChange={setBiometrics} className="pointer-events-auto" />
+                      <button type="button" onClick={() => setBiometrics(v=>!v)} className="text-left hover:underline underline-offset-2 focus:outline-none">Enable Biometrics</button>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm relative z-20">
+                      <Switch checked={qrng} onCheckedChange={setQrng} className="pointer-events-auto" />
+                      <button type="button" onClick={() => setQrng(v=>!v)} className="text-left hover:underline underline-offset-2 focus:outline-none">Use QRNG</button>
+                    </div>
                   </div>
                   <div className="flex gap-3 mt-2">
                     <Button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Creating...' : 'Create account'}</Button>
