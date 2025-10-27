@@ -1,8 +1,5 @@
 // Client-side Zero Knowledge crypto helpers (AES-GCM-256 + Argon2id WASM)
-// Temporarily disabled argon2-browser due to webpack 5 polyfill issues
-// import * as argon2 from 'argon2-browser';
-
-const ARGON2_WASM_CDN = 'https://cdn.jsdelivr.net/npm/argon2-browser/dist/argon2.wasm';
+import argon2 from 'argon2-browser';
 
 function bufToBase64(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf)));
