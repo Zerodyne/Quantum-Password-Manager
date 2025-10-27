@@ -44,6 +44,8 @@ const webpackConfig = {
         buffer: false,
         util: false,
         process: false,
+        path: false,
+        fs: false,
       };
 
       // Ensure WASM support is enabled
