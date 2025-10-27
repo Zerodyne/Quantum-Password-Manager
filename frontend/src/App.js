@@ -26,17 +26,8 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 function Header({ onToggleTheme, isLight }) {
-  const [me, setMe] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { return null; }
-  });
-  useEffect(() => {
-    const onStorage = () => {
-      try { setMe(JSON.parse(localStorage.getItem('qp_user')||'null')); } catch { setMe(null); }
-    };
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('qp-user-changed', onStorage);
-    return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('qp-user-changed', onStorage); };
-  }, []);
+  const { user } = useAuth();
+  const me = user;
   return (
     <header className="dark-header">
       <div className="flex items-center gap-3">
