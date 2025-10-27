@@ -77,8 +77,10 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="dark-container">
-      <div className="section">
+    <>
+      <PageHeader onToggleTheme={toggleTheme} isLight={isLight} />
+      <div className="dark-container pt-16">
+        <div className="section">
         <div className="text-3xl font-semibold mb-4">Profile</div>
         <Tabs defaultValue="overview" className="w-full">
           <TabsList className="grid grid-cols-3 md:grid-cols-6 lg:grid-cols-12 gap-2 mb-4">
