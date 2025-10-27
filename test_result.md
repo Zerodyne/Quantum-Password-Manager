@@ -205,6 +205,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Vault item update working correctly. Updates enc_blob and other fields with same user_id. Returns {ok: true}. Verified updated_at timestamp changes and updated data persists correctly."
+      - working: true
+        agent: "testing"
+        comment: "✅ RE-TESTED POST-ARGON2ID: Vault item update still working correctly after Argon2id fix. Updates enc_blob and other encrypted fields. Returns {ok: true}. Verified updated_at timestamp changes and updated data persists correctly."
   - task: "Encrypted Vault CRUD - Delete item (DELETE /api/vault/items/{id})"
     implemented: true
     working: true
