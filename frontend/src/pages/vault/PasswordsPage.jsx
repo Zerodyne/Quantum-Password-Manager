@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { DashboardLayout } from "../components/DashboardLayout";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../components/ui/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
-import { Card, CardContent } from "../components/ui/card";
+import { DashboardLayout } from "../../components/DashboardLayout";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../../components/ui/sheet";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
+import { Card, CardContent } from "../../components/ui/card";
 import { Plus, Eye, EyeOff, Edit3, Trash2, Upload, Shield, CheckCircle2, AlertCircle, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "../contexts/AuthContext";
-import { getDeviceSalt, deriveMK, encryptItemPayload, decryptItemPayload } from "../crypto/zk";
-import { createVaultItem, listVaultItems, updateVaultItem, deleteVaultItem } from "../services/vaultApi";
-import { PQCGeneratorHome } from "../components/PQCGeneratorHome";
+import { useAuth } from "../../contexts/AuthContext";
+import { getDeviceSalt, deriveMK, encryptItemPayload, decryptItemPayload } from "../../crypto/zk";
+import { createVaultItem, listVaultItems, updateVaultItem, deleteVaultItem } from "../../services/vaultApi";
+import { PQCGeneratorHome } from "../../components/PQCGeneratorHome";
 
 export default function PasswordsPage() {
   const { user } = useAuth();
