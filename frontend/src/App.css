@@ -111,6 +111,13 @@
   border-radius: 14px;
   transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
   backdrop-filter: blur(14px);
+  position: relative;
+  z-index: 1;
+}
+/* Ensure interactive controls are above any decorative overlays */
+.section .card .pointer-events-auto, .section .card button, .section .card input, .section .card [role="switch"]{
+  position: relative;
+  z-index: 30;
 }
 .card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(27,107,255,0.2); background: rgba(255,255,255,0.08); }
 
