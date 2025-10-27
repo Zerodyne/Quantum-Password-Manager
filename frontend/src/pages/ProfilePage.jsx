@@ -283,6 +283,8 @@ export default function ProfilePage() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+      </div>
+      <Toaster richColors theme={isLight ? 'light' : 'dark'} />
+    </>
   );
 }
