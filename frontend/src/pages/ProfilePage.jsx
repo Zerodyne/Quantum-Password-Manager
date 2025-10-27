@@ -7,10 +7,11 @@ import { Textarea } from "../components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { Switch } from "../components/ui/switch";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 import axios from "axios";
 import { initSubscription, saveSubscription, getSubscription, getInvoices, addInvoice, PLANS, simulateUpcomingInvoice } from "../storage/subscriptionMock";
 import { useAuth } from "../contexts/AuthContext";
+import { PageHeader, useTheme } from "../components/PageHeader";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
