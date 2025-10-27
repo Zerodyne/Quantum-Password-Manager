@@ -16,7 +16,8 @@ export const AuthPanel = () => {
   const [loading, setLoading] = useState(false);
   const [biometrics, setBiometrics] = useState(false);
   const [qrng, setQrng] = useState(false);
-  const [codes, setCodes] = useState([]);
+  const [showSignInPassword, setShowSignInPassword] = useState(false);
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false);
 
   // Sign up refs
   const suEmailRef = useRef();
