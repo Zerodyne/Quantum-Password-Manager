@@ -386,6 +386,7 @@ test_plan:
   current_focus:
     - "Session persistence issue in vault"
     - "Frontend session management fix"
+    - "AuthContext session persistence bug"
   stuck_tasks:
     - "Vault Manager - Passwords Category"
   test_all: false
