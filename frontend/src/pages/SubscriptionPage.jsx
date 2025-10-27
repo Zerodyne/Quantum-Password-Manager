@@ -114,6 +114,8 @@ export default function SubscriptionPage() {
       <footer className="footer">
         <div className="text-sm">© {new Date().getFullYear()} QuantSafe · <a className="dark-nav-link" href="#">Privacy</a> · <a className="dark-nav-link" href="#">Terms</a></div>
       </footer>
-    </div>
+      </div>
+      <Toaster richColors theme={isLight ? 'light' : 'dark'} />
+    </>
   );
 }
