@@ -323,14 +323,20 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/security" element={<SecurityPage />} />
-          <Route path="/vault" element={<VaultPage />} />
-          <Route path="/features" element={<FeaturesPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/faq" element={<FAQPage />} />
+          <Route path="/vault/passwords" element={<PasswordsPage />} />
+          <Route path="/vault/passkeys" element={<PasskeysPage />} />
+          <Route path="/vault/cards" element={<CreditCardsPage />} />
+          <Route path="/vault/contacts" element={<ContactsPage />} />
+          <Route path="/vault/wifi" element={<WiFiPage />} />
+          <Route path="/vault/crypto" element={<CryptoWalletsPage />} />
+          <Route path="/vault/usernames" element={<UsernamesPage />} />
+          <Route path="/vault/urls" element={<URLsPage />} />
+          <Route path="/vault/medical" element={<MedicalPage />} />
+          <Route path="/vault/notes" element={<SecureNotesPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/pricing" element={<SubscriptionPage />} />
           <Route path="/subscribe" element={<SubscriptionPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
