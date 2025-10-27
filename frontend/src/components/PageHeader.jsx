@@ -9,7 +9,7 @@ export function PageHeader({ isLight, onToggleTheme }) {
   const me = user;
   
   return (
-    <header className="dark-header">
+    <header className="dark-header fixed top-0 left-0 right-0 z-50 bg-[color:var(--card)] border-b border-[color:var(--border)]">
       <div className="flex items-center gap-3">
         <Link to="/" className="flex items-center gap-3">
           <img className="dark-logo" src="https://avatars.githubusercontent.com/in/1201222?s=60&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" alt="QuantSafe" />
@@ -17,13 +17,9 @@ export function PageHeader({ isLight, onToggleTheme }) {
         </Link>
       </div>
       <nav className="dark-nav">
-        <Link to="/security" className="dark-nav-link">Security</Link>
-        <Link to="/vault" className="dark-nav-link">Vault</Link>
-        <Link to="/features" className="dark-nav-link">Features</Link>
-        <Link to="/settings" className="dark-nav-link">Settings</Link>
-        <Link to="/faq" className="dark-nav-link">FAQ</Link>
-        <Link to="/profile" className="dark-nav-link">Profile</Link>
         <Link to="/pricing" className="dark-nav-link">Pricing</Link>
+        <Link to="/settings" className="dark-nav-link">Settings</Link>
+        <Link to="/profile" className="dark-nav-link">Profile</Link>
         {me ? (
           <div className="flex items-center gap-3 ml-2">
             <div className="text-sm text-white/80 hidden md:block">Hi, {me.username || me.name || me.email}</div>
