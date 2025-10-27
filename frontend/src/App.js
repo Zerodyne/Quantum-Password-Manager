@@ -324,7 +324,13 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/security" element={<SecurityPage />} />
+          <Route path="/vault" element={<VaultPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/faq" element={<FAQPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/pricing" element={<SubscriptionPage />} />
           <Route path="/subscribe" element={<SubscriptionPage />} />
         </Routes>
       </BrowserRouter>
