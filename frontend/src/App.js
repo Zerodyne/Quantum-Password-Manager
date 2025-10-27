@@ -24,6 +24,17 @@ const API = `${BACKEND_URL}/api`;
 const Icons = { Shield, KeySquare, Fingerprint, CreditCard, ClipboardCheck, Wifi, Wallet, Lock, Globe, Activity, Notebook, AlertTriangle, Cpu, Brain, Search, Eye, Radar };
 
 function Header({ onToggleTheme, isLight }) {
+  const [me, setMe] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { return null; }
+  });
+  useEffect(() => {
+    const onStorage = () => {
+      try { setMe(JSON.parse(localStorage.getItem('qp_user')||'null')); } catch { setMe(null); }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   return (
     <header className="dark-header">
       <div className="flex items-center gap-3">
