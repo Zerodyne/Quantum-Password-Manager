@@ -1,10 +1,19 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 
 export const RequireAuth = ({ children, compact = false }) => {
-  let me = null;
-  try { me = JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { me = null; }
+  const [me, setMe] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { return null; }
+  });
+  useEffect(() => {
+    const sync = () => {
+      try { setMe(JSON.parse(localStorage.getItem('qp_user')||'null')); } catch { setMe(null); }
+    };
+    window.addEventListener('storage', sync);
+    window.addEventListener('qp-user-changed', sync);
+    return () => { window.removeEventListener('storage', sync); window.removeEventListener('qp-user-changed', sync); };
+  }, []);
   if (me) return children;
   return (
     <Card>
