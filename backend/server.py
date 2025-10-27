@@ -168,62 +168,185 @@ async def generate_recovery(req: RecoveryCodesRequest):
         await db.recovery_codes.insert_many(docs)
     return {"codes": codes}
 
-# ===== Billing (Stripe) Placeholders =====
+# ===== Billing (Stripe) Integration =====
 from fastapi.responses import JSONResponse
+from fastapi import Request
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
 
-STRIPE_SECRET = os.environ.get("STRIPE_SECRET_KEY")
+STRIPE_API_KEY = os.environ.get("STRIPE_API_KEY")
 
+# Define subscription packages (server-side only - prevents price manipulation)
+SUBSCRIPTION_PACKAGES = {
+    "free": {"name": "Free", "price": 0.0, "currency": "usd"},
+    "pro": {"name": "Pro", "price": 9.99, "currency": "usd"},
+    "family": {"name": "Family", "price": 19.99, "currency": "usd"},
+    "team": {"name": "Team (per seat)", "price": 7.99, "currency": "usd"},
+    "enterprise": {"name": "Enterprise", "price": 49.99, "currency": "usd"},
+}
 
-def stripe_not_configured():
-    return JSONResponse(status_code=501, content={"detail": "Stripe not configured. Provide STRIPE_SECRET_KEY and price IDs."})
+class CheckoutRequest(BaseModel):
+    package_id: str
+    origin_url: str
+    seats: int = 1
+    user_id: Optional[str] = None
+    
+@api_router.post("/billing/checkout-session", response_model=CheckoutSessionResponse)
+async def billing_checkout_session(request: CheckoutRequest):
+    if not STRIPE_API_KEY:
+        raise HTTPException(status_code=501, detail="Stripe not configured")
+    
+    # Validate package
+    if request.package_id not in SUBSCRIPTION_PACKAGES:
+        raise HTTPException(status_code=400, detail="Invalid package ID")
+    
+    package = SUBSCRIPTION_PACKAGES[request.package_id]
+    
+    # Free plan doesn't need checkout
+    if package["price"] == 0:
+        return {"url": request.origin_url, "session_id": "free"}
+    
+    # Calculate amount
+    amount = package["price"] * request.seats
+    
+    # Build success/cancel URLs from frontend origin
+    success_url = f"{request.origin_url}/success?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{request.origin_url}/subscribe"
+    
+    # Initialize Stripe
+    webhook_url = f"{request.origin_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    
+    # Create checkout request
+    checkout_req = CheckoutSessionRequest(
+        amount=float(amount),
+        currency=package["currency"],
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "package_id": request.package_id,
+            "user_id": request.user_id or "guest",
+            "seats": str(request.seats),
+        }
+    )
+    
+    # Create checkout session
+    session = await stripe_checkout.create_checkout_session(checkout_req)
+    
+    # Store transaction in database
+    transaction = {
+        "id": str(uuid.uuid4()),
+        "session_id": session.session_id,
+        "user_id": request.user_id or "guest",
+        "package_id": request.package_id,
+        "amount": float(amount),
+        "currency": package["currency"],
+        "seats": request.seats,
+        "payment_status": "pending",
+        "status": "initiated",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "metadata": checkout_req.metadata,
+    }
+    await db.payment_transactions.insert_one(transaction)
+    
+    return session
 
-@api_router.post("/billing/checkout-session")
-async def billing_checkout_session(payload: dict):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+@api_router.get("/billing/checkout/status/{session_id}")
+async def checkout_status(session_id: str):
+    if not STRIPE_API_KEY:
+        raise HTTPException(status_code=501, detail="Stripe not configured")
+    
+    # Special case for free plan
+    if session_id == "free":
+        return {"status": "complete", "payment_status": "not_required"}
+    
+    # Initialize Stripe
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url="")
+    
+    # Get status from Stripe
+    status_response = await stripe_checkout.get_checkout_status(session_id)
+    
+    # Update database transaction
+    transaction = await db.payment_transactions.find_one({"session_id": session_id})
+    if transaction and transaction["payment_status"] != "paid":
+        # Only update once per successful payment
+        if status_response.payment_status == "paid":
+            await db.payment_transactions.update_one(
+                {"session_id": session_id, "payment_status": {"$ne": "paid"}},
+                {"$set": {
+                    "payment_status": status_response.payment_status,
+                    "status": status_response.status,
+                    "amount_total": status_response.amount_total,
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                }}
+            )
+    
+    return status_response
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    if not STRIPE_API_KEY:
+        raise HTTPException(status_code=501, detail="Stripe not configured")
+    
+    body = await request.body()
+    signature = request.headers.get("Stripe-Signature")
+    
+    # Initialize Stripe
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url="")
+    
+    # Handle webhook
+    webhook_response = await stripe_checkout.handle_webhook(body, signature)
+    
+    # Update transaction based on webhook event
+    if webhook_response.session_id:
+        await db.payment_transactions.update_one(
+            {"session_id": webhook_response.session_id},
+            {"$set": {
+                "payment_status": webhook_response.payment_status,
+                "webhook_event_type": webhook_response.event_type,
+                "webhook_event_id": webhook_response.event_id,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            }}
+        )
+    
+    return {"received": True}
 
 @api_router.post("/billing/customer-portal")
 async def billing_customer_portal(payload: dict | None = None):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    # Customer portal would require Stripe Customer Portal setup
+    return JSONResponse(status_code=501, content={"detail": "Customer portal requires additional Stripe setup"})
 
 @api_router.get("/billing/upcoming-invoice")
 async def billing_upcoming_invoice(plan_id: str, seats: int = 1, cadence: str = "monthly"):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    if plan_id in SUBSCRIPTION_PACKAGES:
+        package = SUBSCRIPTION_PACKAGES[plan_id]
+        amount = package["price"] * seats
+        return {"amount": amount, "currency": package["currency"], "seats": seats}
+    return JSONResponse(status_code=404, content={"detail": "Package not found"})
 
 @api_router.get("/billing/invoices")
 async def billing_invoices(limit: int = 10):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    # Return transaction history from database
+    transactions = await db.payment_transactions.find(
+        {"payment_status": "paid"},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(limit).to_list(length=limit)
+    return {"invoices": transactions}
 
 @api_router.post("/billing/seat-update")
 async def billing_seat_update(payload: dict):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    return JSONResponse(status_code=501, content={"detail": "Seat update requires subscription management"})
 
 @api_router.post("/billing/apply-coupon")
 async def billing_apply_coupon(payload: dict):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    return JSONResponse(status_code=501, content={"detail": "Coupon system not implemented"})
 
 @api_router.post("/billing/cancel")
 async def billing_cancel(payload: dict | None = None):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    return JSONResponse(status_code=501, content={"detail": "Cancellation requires subscription management"})
 
 @api_router.post("/billing/resume")
 async def billing_resume(payload: dict | None = None):
-    if not STRIPE_SECRET:
-        return stripe_not_configured()
-    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+    return JSONResponse(status_code=501, content={"detail": "Resume requires subscription management"})
 
 @api_router.get("/auth/user/{user_id}", response_model=PublicUser)
 async def get_user_public(user_id: str):
