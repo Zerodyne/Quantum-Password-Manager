@@ -47,23 +47,46 @@ code { font-family: 'IBM Plex Mono', Menlo, Monaco, Consolas, 'Courier New', mon
   body { @apply bg-background text-foreground; font-size: 16px; }
 }
 
-/* Light mode palette */
+/* Light mode palette - Recommended light-mode tokens */
 :root.light {
-  --background: 0 0% 100%;
-  --foreground: 230 20% 6%;
-  --card: 0 0% 100%;
-  --card-foreground: 230 20% 6%;
+  /* Background: very light neutral (near white) but not pure #ffffff to avoid glare */
+  --background: 0 0% 98%; /* #FAFAFA - soft off-white */
+  --foreground: 230 20% 10%; /* near-black for body copy (>= 4.5:1 contrast) */
+  
+  /* Surface / cards: slightly darker than background with gentle borders and soft shadows */
+  --card: 0 0% 100%; /* pure white for cards */
+  --card-foreground: 230 20% 10%;
   --popover: 0 0% 100%;
-  --popover-foreground: 230 20% 6%;
-  --primary: 210 100% 42%;
+  --popover-foreground: 230 20% 10%;
+  
+  /* Primary / brand: deeper, more saturated blue than in dark mode so it stands out on light surfaces */
+  --primary: 210 90% 45%; /* deeper blue for light mode */
   --primary-foreground: 0 0% 100%;
-  --secondary: 225 16% 94%;
-  --secondary-foreground: 230 20% 6%;
-  --muted: 225 16% 94%;
-  --muted-foreground: 230 15% 40%;
-  --accent: 260 95% 55%;
-  --accent-foreground: 230 20% 6%;
-  --border: 225 16% 87%;
-  --input: 225 16% 87%;
-  --ring: 210 90% 40%;
+  
+  /* Secondary surfaces */
+  --secondary: 220 14% 96%; /* very light cool-gray */
+  --secondary-foreground: 230 20% 10%;
+  
+  /* Text muted: mid-gray for secondary copy */
+  --muted: 220 14% 96%;
+  --muted-foreground: 230 15% 45%; /* mid-gray for secondary text */
+  
+  /* Accent */
+  --accent: 260 90% 50%; /* vibrant purple for light mode */
+  --accent-foreground: 0 0% 100%;
+  
+  /* Borders/dividers: subtle cool-gray to define surfaces */
+  --border: 220 14% 88%; /* subtle cool-gray */
+  --input: 220 14% 88%;
+  
+  /* Semantic colors: maintain same green/orange/red but verify contrast on white/surface */
+  --destructive: 0 72% 51%; /* slightly darker red for better contrast */
+  --destructive-foreground: 0 0% 100%;
+  
+  /* Focus rings: accessible, visible against surface (use primary-contrast or a darker accent) */
+  --ring: 210 90% 40%; /* darker blue for focus ring visibility */
+  --radius: 0.5rem;
+  
+  /* Custom borders for better definition */
+  --border-subtle: 220 14% 90%;
 }
