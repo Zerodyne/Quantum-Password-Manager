@@ -3,13 +3,17 @@ import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 
 export const RequireAuth = ({ children, compact = false }) => {
-  const [me, setMe] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { return null; }
-  });
+  const readUser = () => {
+    try {
+      const me = JSON.parse(localStorage.getItem('qp_user')||'null');
+      if (me) return me;
+      const id = localStorage.getItem('qp_user_id');
+      return id ? { id } : null; // fallback if profile not fetched yet
+    } catch { return null; }
+  };
+  const [me, setMe] = useState(readUser());
   useEffect(() => {
-    const sync = () => {
-      try { setMe(JSON.parse(localStorage.getItem('qp_user')||'null')); } catch { setMe(null); }
-    };
+    const sync = () => setMe(readUser());
     window.addEventListener('storage', sync);
     window.addEventListener('qp-user-changed', sync);
     return () => { window.removeEventListener('storage', sync); window.removeEventListener('qp-user-changed', sync); };
