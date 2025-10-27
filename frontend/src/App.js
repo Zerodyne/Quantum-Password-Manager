@@ -325,7 +325,7 @@ function Home() {
 
 function App() {
   return (
-    <div>
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -333,7 +333,7 @@ function App() {
           <Route path="/subscribe" element={<SubscriptionPage />} />
         </Routes>
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
 
