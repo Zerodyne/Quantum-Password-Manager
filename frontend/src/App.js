@@ -15,8 +15,10 @@ import {
   Copy, Moon, Sun
 } from "lucide-react";
 
-import { hero, images, vaultCategories, securityStack, smartFeatures, faqs, nav } from "./mock";
+import { hero, images, securityStack, smartFeatures, faqs, nav } from "./mock";
 import { AuthPanel } from "./components/AuthPanel";
+import { VaultManager } from "./components/VaultManager";
+import { FeatureCenter } from "./components/FeatureCenter";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -34,7 +36,6 @@ function Header({ onToggleTheme, isLight }) {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
-
   return (
     <header className="dark-header">
       <div className="flex items-center gap-3">
@@ -115,49 +116,6 @@ function Hero() {
   );
 }
 
-function VaultCategories() {
-  const [active, setActive] = useState("passwords");
-  return (
-    <section id="vault" className="section">
-      <h2 className="section-title">Secure Vault Categories</h2>
-      <p className="section-sub">Store everything encrypted: credentials, passkeys, cards, Wi‑Fi, crypto, notes, medical and more.</p>
-      <div className="card-grid mt-6">
-        {vaultCategories.map((cat) => {
-          const Ico = Icons[cat.icon] || Shield;
-          const isActive = active === cat.key;
-          return (
-            <div key={cat.key} className={`card cursor-pointer ${isActive ? 'ring-1 ring-[var(--brand-primary)]' : ''}`} onClick={() => setActive(cat.key)}>
-              <div className="flex items-center gap-3">
-                <Ico size={22} className="text-white/90" />
-                <div className="font-semibold">{cat.name}</div>
-              </div>
-              <p className="mt-2 text-white/70 text-sm">{cat.desc}</p>
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-6">
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex flex-col md:flex-row items-start gap-5">
-              <img src={images.laptopSecurity} className="w-full md:w-72 h-48 object-cover rounded-md" alt="Vault preview" />
-              <div>
-                <div className="text-lg font-semibold">{vaultCategories.find(v => v.key === active)?.name}</div>
-                <p className="text-white/70 mt-2 max-w-2xl">Zero‑knowledge client‑side encryption using Argon2, SHA‑3 and a hybrid PQC scheme. Auto‑fill, phishing detection and cross‑device sync are built‑in.
-                </p>
-                <div className="mt-4 flex gap-2">
-                  <button className="btn-primary">Try Demo</button>
-                  <button className="btn-secondary">Learn More</button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </section>
-  );
-}
-
 function SecurityStack() {
   return (
     <section id="security" className="section">
@@ -168,34 +126,12 @@ function SecurityStack() {
           <div role="columnheader" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">Security Layer</div>
           <div role="columnheader" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">Technology</div>
         </div>
-        {securityStack.map((row, idx) => (
+        {[{layer:'PQ Key Exchange',tech:'Kyber‑512'},{layer:'PQ Digital Signatures',tech:'Dilithium‑2'},{layer:'Key Derivation',tech:'Argon2'},{layer:'Hashing',tech:'SHA‑3'},{layer:'Randomness',tech:'QRNG (Quantum RNG)'},{layer:'Encryption',tech:'Client‑side AES Hybrid PQC'},{layer:'Architecture',tech:'Zero‑Knowledge, no master key exposure'}].map((row, idx) => (
           <div role="row" key={idx} className="grid grid-cols-2 even:bg-white/3 hover:bg-white/10 transition-colors">
             <div role="cell" className="p-3 font-medium border-b border-[color:var(--border-subtle)]">{row.layer}</div>
             <div role="cell" className="p-3 border-b border-[color:var(--border-subtle)]">{row.tech}</div>
           </div>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function FeatureCards() {
-  return (
-    <section id="features" className="section">
-      <h2 className="section-title">Smart Security Features</h2>
-      <div className="card-grid mt-6">
-        {smartFeatures.map((f, i) => {
-          const Ico = Icons[f.icon] || Shield;
-          return (
-            <div key={i} className="card">
-              <div className="flex items-center gap-3">
-                <Ico size={22} className="text-white/90" />
-                <div className="font-semibold">{f.title}</div>
-              </div>
-              <p className="mt-2 text-white/70 text-sm">{f.desc}</p>
-            </div>
-          );
-        })}
       </div>
     </section>
   );
@@ -322,21 +258,6 @@ function Faq() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="footer">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-        <div className="text-sm">© {new Date().getFullYear()} QuantSafe. All rights reserved.</div>
-        <div className="flex items-center gap-4 text-sm">
-          <a href="#security" className="dark-nav-link">Security</a>
-          <a href="#features" className="dark-nav-link">Features</a>
-          <a href="#faq" className="dark-nav-link">FAQ</a>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 function Home() {
   const [isLight, setIsLight] = useState(false);
 
@@ -365,9 +286,8 @@ function Home() {
       <main className="relative z-0">
         <Hero />
         <AuthPanel />
-        <SecurityStack />
-        <VaultCategories />
-        <FeatureCards />
+        <section id="vault" className="section pt-0"><VaultManager /></section>
+        <section id="features" className="section pt-0"><FeatureCenter /></section>
         <PasswordGenerator />
         <PrivacySettings />
         <Faq />
@@ -386,7 +306,16 @@ function Home() {
           </Card>
         </section>
       </main>
-      <Footer />
+      <footer className="footer">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="text-sm">© {new Date().getFullYear()} QuantSafe. All rights reserved.</div>
+          <div className="flex items-center gap-4 text-sm">
+            <a href="#security" className="dark-nav-link">Security</a>
+            <a href="#features" className="dark-nav-link">Features</a>
+            <a href="#faq" className="dark-nav-link">FAQ</a>
+          </div>
+        </div>
+      </footer>
       <Toaster richColors theme={isLight ? 'light' : 'dark'} />
     </div>
   );
