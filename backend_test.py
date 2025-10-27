@@ -653,6 +653,47 @@ curl -X POST "{BASE_URL}/auth/recovery-codes/generate" \\
   -d '{{
     "user_id": "USER_ID"
   }}'
+
+# Test Vault Item Creation
+curl -X POST "{BASE_URL}/vault/items" \\
+  -H "Content-Type: application/json" \\
+  -d '{{
+    "user_id": "dummy",
+    "type": "password",
+    "enc_blob": "ZW5jcnlwdGVkX3Bhc3N3b3JkX2RhdGFfc2FtcGxl",
+    "iv": "MTJieXRlX2l2X19f",
+    "wrapped_ik": "d3JhcHBlZF9rZXlfZGF0YV9zYW1wbGU=",
+    "ik_iv": "aWtfaXZfMTJieXRl",
+    "aad_hash": "YWFkX2hhc2hfZGF0YV9zYW1wbGU=",
+    "version": "1.0"
+  }}'
+
+# Test Vault Items List
+curl -X GET "{BASE_URL}/vault/items?user_id=dummy&type=password"
+
+# Test Get Vault Item (replace ITEM_ID with actual ID)
+curl -X GET "{BASE_URL}/vault/items/ITEM_ID"
+
+# Test Update Vault Item (replace ITEM_ID with actual ID)
+curl -X PUT "{BASE_URL}/vault/items/ITEM_ID" \\
+  -H "Content-Type: application/json" \\
+  -d '{{
+    "user_id": "dummy",
+    "type": "password",
+    "enc_blob": "dXBkYXRlZF9lbmNyeXB0ZWRfcGFzc3dvcmRfZGF0YQ==",
+    "iv": "MTJieXRlX2l2X19f",
+    "wrapped_ik": "d3JhcHBlZF9rZXlfZGF0YV9zYW1wbGU=",
+    "ik_iv": "aWtfaXZfMTJieXRl",
+    "aad_hash": "YWFkX2hhc2hfZGF0YV9zYW1wbGU=",
+    "version": "1.0"
+  }}'
+
+# Test Delete Vault Item (replace ITEM_ID with actual ID)
+curl -X DELETE "{BASE_URL}/vault/items/ITEM_ID" \\
+  -H "Content-Type: application/json" \\
+  -d '{{
+    "user_id": "dummy"
+  }}'
 """)
     
     return failed_count == 0
