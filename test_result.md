@@ -171,6 +171,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Vault items listing working correctly. Filters by user_id=dummy&type=password. Returns list containing created items with all encrypted fields. Verified no plaintext data exposed in responses."
+      - working: true
+        agent: "testing"
+        comment: "✅ RE-TESTED POST-ARGON2ID: Vault items listing still working correctly after Argon2id fix. Filtering by user_id=test_user_123&type=password works perfectly. Returns list with encrypted fields only. No plaintext data exposed."
   - task: "Encrypted Vault CRUD - Get item (GET /api/vault/items/{id})"
     implemented: true
     working: true
