@@ -1,24 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
+import { useAuth } from "../contexts/AuthContext";
 
 export const RequireAuth = ({ children, compact = false }) => {
-  const readUser = () => {
-    try {
-      const me = JSON.parse(localStorage.getItem('qp_user')||'null');
-      if (me) return me;
-      const id = localStorage.getItem('qp_user_id');
-      return id ? { id } : null; // fallback if profile not fetched yet
-    } catch { return null; }
-  };
-  const [me, setMe] = useState(readUser());
-  useEffect(() => {
-    const sync = () => setMe(readUser());
-    window.addEventListener('storage', sync);
-    window.addEventListener('qp-user-changed', sync);
-    return () => { window.removeEventListener('storage', sync); window.removeEventListener('qp-user-changed', sync); };
-  }, []);
-  if (me) return children;
+  const { user } = useAuth();
+  
+  if (user) return children;
   return (
     <Card>
       <CardContent className={compact ? "p-4" : "p-6"}>
