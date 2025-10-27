@@ -3,8 +3,9 @@ import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 import axios from "axios";
+import { PageHeader, useTheme } from "../components/PageHeader";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
