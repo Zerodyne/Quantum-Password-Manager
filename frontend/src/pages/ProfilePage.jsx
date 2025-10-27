@@ -22,6 +22,7 @@ const Section = ({ title, children }) => (
 
 export default function ProfilePage() {
   const { user, logout } = useAuth();
+  const { isLight, toggleTheme } = useTheme();
   const me = user;
   const [sub, setSub] = useState(initSubscription());
   const [invoices, setInvoices] = useState(getInvoices());
