@@ -249,6 +249,44 @@ function Home() {
   const [isLight, setIsLight] = useState(false);
 
   useEffect(() => {
+    const stored = localStorage.getItem("qp_theme");
+    if (stored === "light") {
+      setIsLight(true);
+      document.documentElement.classList.add("light");
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    setIsLight(!isLight);
+    if (!isLight) {
+      document.documentElement.classList.add("light");
+      localStorage.setItem("qp_theme", "light");
+    } else {
+      document.documentElement.classList.remove("light");
+      localStorage.setItem("qp_theme", "dark");
+    }
+  };
+
+  return (
+    <div>
+      <Header onToggleTheme={toggleTheme} isLight={isLight} />
+      <div className="dark-container">
+        <Hero />
+        <AuthPanel />
+        
+        {/* PQC Generator - Free for all */}
+        <section className="section py-16">
+          <h2 className="section-title">Quantum-Safe Password Generator</h2>
+          <p className="section-sub mb-8">Generate ultra-secure passwords up to 128 characters. Free for everyone.</p>
+          <PQCGeneratorHome />
+        </section>
+      </div>
+      <Toaster richColors theme={isLight ? 'light' : 'dark'} />
+    </div>
+  );
+}
+
+  useEffect(() => {
     const helloWorldApi = async () => {
       try {
         const response = await axios.get(`${API}/`);
