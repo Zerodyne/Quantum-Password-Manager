@@ -10,17 +10,14 @@ import { Input } from "./components/ui/input";
 import { Slider } from "./components/ui/slider";
 import { Switch } from "./components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "./components/ui/dialog";
-import {
-  Shield, KeySquare, Fingerprint, CreditCard, ClipboardCheck, Wifi,
-  Wallet, Lock, Globe, Activity, Notebook, AlertTriangle, Cpu, Brain, Search, Eye, Radar,
-  Copy, Moon, Sun
-} from "lucide-react";
+import { Copy, Moon, Sun } from "lucide-react";
 
 import { hero, images, securityStack, faqs } from "./mock";
 import { AuthPanel } from "./components/AuthPanel";
 import { VaultManager } from "./components/VaultManager";
 import { FeatureCenter } from "./components/FeatureCenter";
 import ProfilePage from "./pages/ProfilePage";
+import SubscriptionPage from "./pages/SubscriptionPage";
 import { StrengthMeter } from "./components/StrengthMeter";
 import { RequireAuth } from "./components/RequireAuth";
 
@@ -36,7 +33,8 @@ function Header({ onToggleTheme, isLight }) {
       try { setMe(JSON.parse(localStorage.getItem('qp_user')||'null')); } catch { setMe(null); }
     };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('qp-user-changed', onStorage);
+    return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('qp-user-changed', onStorage); };
   }, []);
   return (
     <header className="dark-header">
@@ -51,6 +49,7 @@ function Header({ onToggleTheme, isLight }) {
         <a href="#settings" className="dark-nav-link">Settings</a>
         <a href="#faq" className="dark-nav-link">FAQ</a>
         <Link to="/profile" className="dark-nav-link">Profile</Link>
+        <Link to="/subscribe" className="dark-nav-link">Pricing</Link>
         {me ? (
           <div className="flex items-center gap-3 ml-2">
             <div className="text-sm text-white/80 hidden md:block">Hi, {me.username || me.name || me.email}</div>
@@ -264,7 +263,7 @@ function Home() {
       }
     };
     helloWorldApi();
-    try { const me = JSON.parse(localStorage.getItem('qp_user')||'null'); if (me) window.dispatchEvent(new Event('storage')); } catch {}
+    try { const me = JSON.parse(localStorage.getItem('qp_user')||'null'); if (me) window.dispatchEvent(new Event('qp-user-changed')); } catch {}
   }, []);
 
   useEffect(() => {
@@ -314,6 +313,7 @@ function Home() {
             <a href="#features" className="dark-nav-link">Features</a>
             <a href="#faq" className="dark-nav-link">FAQ</a>
             <Link to="/profile" className="dark-nav-link">Profile</Link>
+            <Link to="/subscribe" className="dark-nav-link">Pricing</Link>
           </div>
         </div>
       </footer>
@@ -329,6 +329,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/subscribe" element={<SubscriptionPage />} />
         </Routes>
       </BrowserRouter>
     </div>
