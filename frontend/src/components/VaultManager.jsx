@@ -5,12 +5,12 @@ import { Textarea } from "../components/ui/textarea";
 import { Button } from "../components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../components/ui/sheet";
 import { toast } from "sonner";
-import { Shield, KeySquare, CreditCard, Wifi, Wallet, StickyNote, Globe, User, Trash2, Edit3, Plus, Eye } from "lucide-react";
+import { Shield, KeySquare, CreditCard, Wifi, Wallet, StickyNote, Globe, User, Trash2, Edit3, Plus, Eye, Contact, Heart, Link } from "lucide-react";
 import { vaultCategories } from "../mock";
 import { getDeviceSalt, deriveMK, encryptItemPayload, decryptItemPayload } from "../crypto/zk";
 import { createVaultItem, listVaultItems, updateVaultItem, deleteVaultItem } from "../services/vaultApi";
 
-const Icons = { Shield, KeySquare, CreditCard, Wifi, Wallet, StickyNote, Globe, User };
+const Icons = { Shield, KeySquare, CreditCard, Wifi, Wallet, StickyNote, Globe, User, Contact, Heart, Link };
 
 const categorySchemas = {
   passwords: [
@@ -41,6 +41,27 @@ const categorySchemas = {
   notes: [
     { key: "title", label: "Title", type: "text" },
     { key: "content", label: "Content", type: "textarea" },
+  ],
+  contacts: [
+    { key: "name", label: "Full Name", type: "text" },
+    { key: "email", label: "Email", type: "text" },
+    { key: "phone", label: "Phone", type: "text" },
+    { key: "address", label: "Address", type: "textarea" },
+    { key: "notes", label: "Notes", type: "textarea" },
+  ],
+  medical: [
+    { key: "provider", label: "Healthcare Provider", type: "text" },
+    { key: "patient_id", label: "Patient ID", type: "text" },
+    { key: "insurance_number", label: "Insurance Number", type: "password" },
+    { key: "allergies", label: "Allergies", type: "textarea" },
+    { key: "medications", label: "Medications", type: "textarea" },
+    { key: "notes", label: "Notes", type: "textarea" },
+  ],
+  urls: [
+    { key: "title", label: "Title", type: "text" },
+    { key: "url", label: "URL", type: "text" },
+    { key: "username", label: "Username", type: "text" },
+    { key: "description", label: "Description", type: "textarea" },
   ],
 };
 
