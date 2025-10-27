@@ -23,13 +23,13 @@ export const vaultCategories = [
   { key: "passwords", name: "Passwords", desc: "Encrypted account credentials.", icon: "KeySquare" },
   { key: "passkeys", name: "Passkeys", desc: "FIDO2/WebAuthn support.", icon: "Fingerprint" },
   { key: "cards", name: "Credit Cards", desc: "Card numbers, CVV, billing.", icon: "CreditCard" },
-  { key: "contacts", name: "Contacts", desc: "Names, phones, addresses.", icon: "ClipboardCheck" },
+  { key: "contacts", name: "Contacts", desc: "Names, phones, addresses.", icon: "Contact" },
   { key: "wifi", name: "Wi‑Fi", desc: "Network name & pass.", icon: "Wifi" },
   { key: "crypto", name: "Crypto Wallets", desc: "Seeds & private keys.", icon: "Wallet" },
   { key: "associations", name: "Username/Email", desc: "Identity associations.", icon: "Lock" },
-  { key: "urls", name: "URLs", desc: "Autofill + anti‑phishing.", icon: "Globe" },
-  { key: "medical", name: "Medical/Emergency", desc: "Critical info access.", icon: "Activity" },
-  { key: "notes", name: "Secure Notes", desc: "Zero‑knowledge notes.", icon: "Notebook" },
+  { key: "urls", name: "URLs", desc: "Bookmarks & credentials.", icon: "Link" },
+  { key: "medical", name: "Medical/Emergency", desc: "Health info & insurance.", icon: "Heart" },
+  { key: "notes", name: "Secure Notes", desc: "Zero‑knowledge notes.", icon: "StickyNote" },
   { key: "mfa", name: "MFA Recovery", desc: "Emergency 2FA codes.", icon: "Shield" },
 ];
 
