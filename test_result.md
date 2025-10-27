@@ -222,6 +222,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Vault item deletion working perfectly. Requires user_id in request body for authorization. Returns {ok: true}. Verified item no longer accessible (404) after deletion and removed from list."
+      - working: true
+        agent: "testing"
+        comment: "✅ RE-TESTED POST-ARGON2ID: Vault item deletion still working perfectly after Argon2id fix. Requires user_id in request body for authorization. Returns {ok: true}. Verified item no longer accessible (404) after deletion."
 
 frontend:
   - task: "Landing page + hero"
