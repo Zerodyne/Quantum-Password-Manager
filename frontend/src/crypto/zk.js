@@ -22,11 +22,28 @@ export function getDeviceSalt() {
   return s;
 }
 export async function deriveMK(passphrase, deviceSaltB64) {
-  // Temporary mock implementation for testing - using simple key derivation
-  const encoder = new TextEncoder();
-  const data = encoder.encode(passphrase + deviceSaltB64);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const key = await crypto.subtle.importKey('raw', hashBuffer, { name: 'AES-GCM' }, false, ['encrypt','decrypt']);
+  // Use Argon2id for proper memory-hard key derivation
+  const saltBytes = base64ToBuf(deviceSaltB64);
+  
+  const result = await argon2.hash({
+    pass: passphrase,
+    salt: saltBytes,
+    type: argon2.ArgonType.Argon2id,
+    hashLen: 32,
+    time: 3,        // iterations
+    mem: 65536,     // 64 MB memory
+    parallelism: 1
+  });
+  
+  // Import the hash as AES-GCM key
+  const key = await crypto.subtle.importKey(
+    'raw',
+    result.hash,
+    { name: 'AES-GCM' },
+    false,
+    ['encrypt', 'decrypt']
+  );
+  
   return key;
 }
 async function genAESKeyRaw() {
