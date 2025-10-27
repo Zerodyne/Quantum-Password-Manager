@@ -225,16 +225,6 @@ async def billing_resume(payload: dict | None = None):
         return stripe_not_configured()
     return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
 
-    docs = [{
-        "user_id": req.user_id,
-        "code_hash": ph.hash(code),
-        "used": False,
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    } for code in codes]
-    if docs:
-        await db.recovery_codes.insert_many(docs)
-    return {"codes": codes}
-
 @api_router.get("/auth/user/{user_id}", response_model=PublicUser)
 async def get_user_public(user_id: str):
     user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
