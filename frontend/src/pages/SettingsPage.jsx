@@ -27,7 +27,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader onToggleTheme={toggleTheme} isLight={isLight} />
-      <div className="dark-container">
+      <div className="dark-container pt-16">
         <div className="section" id="settings">
           <div className="text-3xl font-semibold mb-6">Privacy & Security Settings</div>
           
