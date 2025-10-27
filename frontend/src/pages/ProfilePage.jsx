@@ -69,8 +69,7 @@ export default function ProfilePage() {
   };
 
   const signOut = () => {
-    localStorage.removeItem('qp_user');
-    localStorage.removeItem('qp_user_id');
+    logout();
     toast.success('Signed out');
     setTimeout(()=>window.location.href='/',800);
   };
