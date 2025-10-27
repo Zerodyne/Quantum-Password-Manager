@@ -245,7 +245,7 @@ function Home() {
 
   return (
     <div>
-      <Header onToggleTheme={toggleTheme} isLight={isLight} />
+      <PageHeader onToggleTheme={toggleTheme} isLight={isLight} />
       <div className="dark-container">
         <Hero />
         <AuthPanel />
