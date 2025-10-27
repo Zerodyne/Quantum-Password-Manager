@@ -158,6 +158,64 @@ async def generate_recovery(req: RecoveryCodesRequest):
     codes = ["".join(secrets.choice(alphabet) for _ in range(10)) for _ in range(10)]
     # store hashes
     await db.recovery_codes.delete_many({"user_id": req.user_id})
+
+# ===== Billing (Stripe) Placeholders =====
+from fastapi.responses import JSONResponse
+
+STRIPE_SECRET = os.environ.get("STRIPE_SECRET_KEY")
+
+
+def stripe_not_configured():
+    return JSONResponse(status_code=501, content={"detail": "Stripe not configured. Provide STRIPE_SECRET_KEY and price IDs."})
+
+@api_router.post("/billing/checkout-session")
+async def billing_checkout_session(payload: dict):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.post("/billing/customer-portal")
+async def billing_customer_portal(payload: dict | None = None):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.get("/billing/upcoming-invoice")
+async def billing_upcoming_invoice(plan_id: str, seats: int = 1, cadence: str = "monthly"):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.get("/billing/invoices")
+async def billing_invoices(limit: int = 10):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.post("/billing/seat-update")
+async def billing_seat_update(payload: dict):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.post("/billing/apply-coupon")
+async def billing_apply_coupon(payload: dict):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.post("/billing/cancel")
+async def billing_cancel(payload: dict | None = None):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
+@api_router.post("/billing/resume")
+async def billing_resume(payload: dict | None = None):
+    if not STRIPE_SECRET:
+        return stripe_not_configured()
+    return JSONResponse(status_code=501, content={"detail": "Not implemented in demo. Awaiting Stripe keys."})
+
     docs = [{
         "user_id": req.user_id,
         "code_hash": ph.hash(code),
