@@ -381,9 +381,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Encrypted Vault CRUD endpoints"
-    - "Auth endpoints verification"
-  stuck_tasks: []
+    - "Session persistence issue in vault"
+    - "Frontend session management fix"
+  stuck_tasks:
+    - "Vault Manager - Passwords Category"
   test_all: false
   test_priority: "high_first"
 
