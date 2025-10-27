@@ -140,6 +140,76 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Recovery codes generation working perfectly. Returns exactly 10 codes (10-char alphanumeric). Verified in MongoDB: 10 hashed entries stored in recovery_codes collection with Argon2 hashing, used=false. Codes NOT stored in plaintext."
+  - task: "Encrypted Vault CRUD - Create item (POST /api/vault/items)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented vault item creation with encrypted data storage."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Vault item creation working perfectly. Accepts base64 encoded ciphertext, iv (12 bytes), wrapped_ik, ik_iv, aad_hash, type=password, user_id=dummy. Returns unique item ID. No plaintext data stored or exposed."
+  - task: "Encrypted Vault CRUD - List items (GET /api/vault/items)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented vault items listing with user_id and type filtering."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Vault items listing working correctly. Filters by user_id=dummy&type=password. Returns list containing created items with all encrypted fields. Verified no plaintext data exposed in responses."
+  - task: "Encrypted Vault CRUD - Get item (GET /api/vault/items/{id})"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented individual vault item retrieval by ID."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Individual vault item retrieval working perfectly. Returns complete item with all fields (id, user_id, type, enc_blob, iv, wrapped_ik, ik_iv, aad_hash, version, created_at, updated_at). No plaintext data exposed."
+  - task: "Encrypted Vault CRUD - Update item (PUT /api/vault/items/{id})"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented vault item updates with user authorization checks."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Vault item update working correctly. Updates enc_blob and other fields with same user_id. Returns {ok: true}. Verified updated_at timestamp changes and updated data persists correctly."
+  - task: "Encrypted Vault CRUD - Delete item (DELETE /api/vault/items/{id})"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented vault item deletion with user authorization."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Vault item deletion working perfectly. Requires user_id in request body for authorization. Returns {ok: true}. Verified item no longer accessible (404) after deletion and removed from list."
 
 frontend:
   - task: "Landing page + hero"
