@@ -45,6 +45,12 @@ function Header({ onToggleTheme, isLight }) {
         {nav.map((n) => (
           <a key={n.href} href={n.href} className="dark-nav-link">{n.label}</a>
         ))}
+        {me ? (
+          <div className="flex items-center gap-3 ml-4">
+            <div className="text-sm text-white/80 hidden md:block">Hi, {me.username || me.name || me.email}</div>
+            <div className="w-8 h-8 rounded-full bg-white/10 border border-[color:var(--border-subtle)] flex items-center justify-center text-xs">{(me.username||me.email||'U').charAt(0).toUpperCase()}</div>
+          </div>
+        ) : null}
         <Button className="btn-secondary" onClick={() => {
           document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })
         }}>Join Waitlist</Button>
