@@ -236,11 +236,7 @@ async def get_user_public(user_id: str):
         user["created_at"] = ca.isoformat()
     return PublicUser(**user)
 
-# Include the router in the main app
-app.include_router(api_router)
-
 # ===== Encrypted Vault CRUD =====
-from pydantic import BaseModel
 from typing import Optional, Dict
 
 class VaultItemIn(BaseModel):
@@ -315,6 +311,9 @@ async def delete_vault_item(item_id: str, body: DeleteReq):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
     await db.vault_items.delete_one({"id": item_id})
     return {"ok": True}
+
+# Include the router in the main app
+app.include_router(api_router)
 
 
 app.add_middleware(
