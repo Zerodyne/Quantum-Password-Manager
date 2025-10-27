@@ -287,7 +287,7 @@ frontend:
     implemented: true
     working: false
     file: "/app/frontend/src/components/VaultManager.jsx"
-    stuck_count: 1
+    stuck_count: 2
     priority: "high"
     needs_retesting: false
     status_history:
@@ -303,6 +303,9 @@ frontend:
       - working: false
         agent: "testing"
         comment: "❌ TESTED POST-ARGON2ID: Session persistence issue persists after Argon2id fix. User signup/login works correctly with backend integration, but session is lost during navigation causing RequireAuth cards to appear. Vault section becomes inaccessible after page refresh or navigation between sections. This prevents full encrypted vault CRUD testing. The Argon2id crypto implementation is working correctly, but frontend session management needs fixing."
+      - working: false
+        agent: "testing"
+        comment: "❌ RE-TESTED POST-AUTHCONTEXT: Critical session persistence issue confirmed despite AuthContext implementation. WORKING: 1) User signup successful (session_test@test.com/SessionTest/session123) with proper backend integration and success toast, 2) User greeting 'Hi, SessionTest' displays correctly in header immediately after signup/signin, 3) Vault and Features sections accessible immediately after authentication (no RequireAuth cards), 4) LocalStorage properly stores user data (qp_user, qp_user_id, qp_device_salt), 5) Vault Add sheet opens and form can be filled. CRITICAL ISSUE: Session is lost unpredictably during page refresh or navigation, causing RequireAuth cards to reappear and localStorage to be cleared. This prevents full encrypted vault CRUD testing and makes the application unusable for authenticated users. The AuthContext fix has not resolved the underlying session management problem."
   - task: "Vault Manager - Wi-Fi Category"
     implemented: true
     working: true
