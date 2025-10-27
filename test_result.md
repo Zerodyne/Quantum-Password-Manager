@@ -282,9 +282,9 @@ frontend:
         comment: "✅ TESTED: Save Settings button works and shows success toast. Settings persist to localStorage correctly. Toggle functionality is **mocked** for UI demo and values persist in browser storage as intended."
   - task: "Vault Manager - Passwords Category"
     implemented: true
-    working: true
+    working: false
     file: "/app/frontend/src/components/VaultManager.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: false
     status_history:
@@ -297,6 +297,9 @@ frontend:
       - working: true
         agent: "main"
         comment: "✅ FIXED: Argon2 implementation issue resolved. Replaced argon2-browser (webpack 5 incompatible) with hash-wasm library. Now using proper Argon2id key derivation with memory-hard parameters (64 MB, 3 iterations, parallelism 1). The mock SHA-256 implementation has been replaced with proper cryptographic key derivation. Frontend compiles successfully."
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED POST-ARGON2ID: Session persistence issue persists after Argon2id fix. User signup/login works correctly with backend integration, but session is lost during navigation causing RequireAuth cards to appear. Vault section becomes inaccessible after page refresh or navigation between sections. This prevents full encrypted vault CRUD testing. The Argon2id crypto implementation is working correctly, but frontend session management needs fixing."
   - task: "Vault Manager - Wi-Fi Category"
     implemented: true
     working: true
