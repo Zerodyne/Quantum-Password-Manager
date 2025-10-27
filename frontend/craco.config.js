@@ -36,6 +36,28 @@ const webpackConfig = {
     },
     configure: (webpackConfig) => {
 
+      // Add webpack 5 fallbacks for Node.js core modules (needed for argon2-browser)
+      webpackConfig.resolve.fallback = {
+        ...webpackConfig.resolve.fallback,
+        crypto: false,
+        stream: false,
+        buffer: false,
+        util: false,
+        process: false,
+      };
+
+      // Ensure WASM support is enabled
+      webpackConfig.experiments = {
+        ...webpackConfig.experiments,
+        asyncWebAssembly: true,
+      };
+
+      // Add rule to handle .wasm files properly
+      webpackConfig.module.rules.push({
+        test: /\.wasm$/,
+        type: 'webassembly/async',
+      });
+
       // Disable hot reload completely if environment variable is set
       if (config.disableHotReload) {
         // Remove hot reload related plugins
