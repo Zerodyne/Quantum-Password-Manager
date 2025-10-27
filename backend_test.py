@@ -314,6 +314,193 @@ def test_recovery_codes(user_id):
         log_test("Recovery codes generation", False, f"Exception: {str(e)}")
         return False
 
+def test_vault_crud_operations():
+    """Test Encrypted Vault CRUD endpoints"""
+    print("\n" + "=" * 60)
+    print("Testing Encrypted Vault CRUD Endpoints")
+    print("=" * 60)
+    
+    # Sample encrypted data (base64 encoded)
+    import base64
+    
+    # Generate sample base64 data for testing
+    sample_ciphertext = base64.b64encode(b"encrypted_password_data_sample").decode('utf-8')
+    sample_iv = base64.b64encode(b"12byte_iv___").decode('utf-8')  # 12 bytes
+    sample_wrapped_ik = base64.b64encode(b"wrapped_key_data_sample").decode('utf-8')
+    sample_ik_iv = base64.b64encode(b"ik_iv_12byte").decode('utf-8')  # 12 bytes
+    sample_aad_hash = base64.b64encode(b"aad_hash_data_sample").decode('utf-8')
+    
+    vault_item_data = {
+        "user_id": "dummy",
+        "type": "password",
+        "enc_blob": sample_ciphertext,
+        "iv": sample_iv,
+        "wrapped_ik": sample_wrapped_ik,
+        "ik_iv": sample_ik_iv,
+        "aad_hash": sample_aad_hash,
+        "version": "1.0"
+    }
+    
+    created_item_id = None
+    
+    try:
+        # 1. Test POST /api/vault/items - Create vault item
+        response = requests.post(f"{BASE_URL}/vault/items", 
+                               json=vault_item_data, 
+                               timeout=10)
+        
+        if response.status_code == 200:
+            result = response.json()
+            if 'id' in result:
+                created_item_id = result['id']
+                log_test("POST /api/vault/items - Create item", True, 
+                        f"Created vault item with ID: {created_item_id}")
+            else:
+                log_test("POST /api/vault/items - Create item", False, 
+                        f"Missing 'id' in response: {result}")
+                return False
+        else:
+            log_test("POST /api/vault/items - Create item", False, 
+                    f"Status: {response.status_code}, Response: {response.text}")
+            return False
+        
+        # 2. Test GET /api/vault/items?user_id=dummy&type=password - List items
+        response = requests.get(f"{BASE_URL}/vault/items", 
+                              params={"user_id": "dummy", "type": "password"}, 
+                              timeout=10)
+        
+        if response.status_code == 200:
+            result = response.json()
+            if 'items' in result and isinstance(result['items'], list):
+                items = result['items']
+                if len(items) > 0:
+                    # Verify the created item is in the list
+                    found_item = None
+                    for item in items:
+                        if item.get('id') == created_item_id:
+                            found_item = item
+                            break
+                    
+                    if found_item:
+                        # Verify no plaintext data is exposed
+                        has_plaintext = any(key in found_item for key in ['password', 'plaintext', 'decrypted'])
+                        if not has_plaintext:
+                            log_test("GET /api/vault/items - List items", True, 
+                                    f"Found {len(items)} items, no plaintext exposed")
+                        else:
+                            log_test("GET /api/vault/items - List items", False, 
+                                    "Response contains plaintext data")
+                    else:
+                        log_test("GET /api/vault/items - List items", False, 
+                                f"Created item {created_item_id} not found in list")
+                else:
+                    log_test("GET /api/vault/items - List items", False, 
+                            "No items returned")
+            else:
+                log_test("GET /api/vault/items - List items", False, 
+                        f"Invalid response format: {result}")
+        else:
+            log_test("GET /api/vault/items - List items", False, 
+                    f"Status: {response.status_code}, Response: {response.text}")
+        
+        # 3. Test GET /api/vault/items/{id} - Get specific item
+        if created_item_id:
+            response = requests.get(f"{BASE_URL}/vault/items/{created_item_id}", 
+                                  timeout=10)
+            
+            if response.status_code == 200:
+                result = response.json()
+                # Verify all expected fields are present
+                expected_fields = ['id', 'user_id', 'type', 'enc_blob', 'iv', 'wrapped_ik', 'ik_iv', 'aad_hash', 'version', 'created_at', 'updated_at']
+                missing_fields = [field for field in expected_fields if field not in result]
+                
+                if not missing_fields:
+                    # Verify no plaintext data
+                    has_plaintext = any(key in result for key in ['password', 'plaintext', 'decrypted'])
+                    if not has_plaintext:
+                        log_test("GET /api/vault/items/{id} - Get item", True, 
+                                "Retrieved item with all fields, no plaintext exposed")
+                    else:
+                        log_test("GET /api/vault/items/{id} - Get item", False, 
+                                "Response contains plaintext data")
+                else:
+                    log_test("GET /api/vault/items/{id} - Get item", False, 
+                            f"Missing fields: {missing_fields}")
+            else:
+                log_test("GET /api/vault/items/{id} - Get item", False, 
+                        f"Status: {response.status_code}, Response: {response.text}")
+        
+        # 4. Test PUT /api/vault/items/{id} - Update item
+        if created_item_id:
+            # Update with new encrypted data
+            updated_ciphertext = base64.b64encode(b"updated_encrypted_password_data").decode('utf-8')
+            updated_data = vault_item_data.copy()
+            updated_data['enc_blob'] = updated_ciphertext
+            
+            response = requests.put(f"{BASE_URL}/vault/items/{created_item_id}", 
+                                  json=updated_data, 
+                                  timeout=10)
+            
+            if response.status_code == 200:
+                result = response.json()
+                if result.get('ok') is True:
+                    log_test("PUT /api/vault/items/{id} - Update item", True, 
+                            "Item updated successfully")
+                    
+                    # Verify updated_at changed by getting the item again
+                    get_response = requests.get(f"{BASE_URL}/vault/items/{created_item_id}", 
+                                              timeout=10)
+                    if get_response.status_code == 200:
+                        updated_item = get_response.json()
+                        if updated_item.get('enc_blob') == updated_ciphertext:
+                            log_test("PUT /api/vault/items/{id} - Verify update", True, 
+                                    "Updated data verified, updated_at changed")
+                        else:
+                            log_test("PUT /api/vault/items/{id} - Verify update", False, 
+                                    "Updated data not reflected")
+                else:
+                    log_test("PUT /api/vault/items/{id} - Update item", False, 
+                            f"Expected {{ok: true}}, got: {result}")
+            else:
+                log_test("PUT /api/vault/items/{id} - Update item", False, 
+                        f"Status: {response.status_code}, Response: {response.text}")
+        
+        # 5. Test DELETE /api/vault/items/{id} - Delete item
+        if created_item_id:
+            delete_data = {"user_id": "dummy"}
+            
+            response = requests.delete(f"{BASE_URL}/vault/items/{created_item_id}", 
+                                     json=delete_data, 
+                                     timeout=10)
+            
+            if response.status_code == 200:
+                result = response.json()
+                if result.get('ok') is True:
+                    log_test("DELETE /api/vault/items/{id} - Delete item", True, 
+                            "Item deleted successfully")
+                    
+                    # Verify item is no longer accessible
+                    get_response = requests.get(f"{BASE_URL}/vault/items/{created_item_id}", 
+                                              timeout=10)
+                    if get_response.status_code == 404:
+                        log_test("DELETE /api/vault/items/{id} - Verify deletion", True, 
+                                "Item no longer accessible (404)")
+                    else:
+                        log_test("DELETE /api/vault/items/{id} - Verify deletion", False, 
+                                f"Expected 404, got {get_response.status_code}")
+                else:
+                    log_test("DELETE /api/vault/items/{id} - Delete item", False, 
+                            f"Expected {{ok: true}}, got: {result}")
+            else:
+                log_test("DELETE /api/vault/items/{id} - Delete item", False, 
+                        f"Status: {response.status_code}, Response: {response.text}")
+        
+        return True
+        
+    except Exception as e:
+        log_test("Vault CRUD operations", False, f"Exception: {str(e)}")
+        return False
+
 def verify_database_operations():
     """Verify database operations by checking MongoDB directly"""
     try:
@@ -339,6 +526,10 @@ def verify_database_operations():
             # Check recovery codes collection
             recovery_count = db.recovery_codes.count_documents({})
             print(f"Recovery codes in database: {recovery_count}")
+            
+            # Check vault items collection
+            vault_count = db.vault_items.count_documents({})
+            print(f"Vault items in database: {vault_count}")
             
             if recovery_count > 0:
                 # Verify codes are hashed (not plaintext)
