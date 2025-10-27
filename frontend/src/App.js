@@ -16,12 +16,13 @@ import {
   Copy, Moon, Sun
 } from "lucide-react";
 
-import { hero, images, securityStack, faqs, nav } from "./mock";
+import { hero, images, securityStack, faqs } from "./mock";
 import { AuthPanel } from "./components/AuthPanel";
 import { VaultManager } from "./components/VaultManager";
 import { FeatureCenter } from "./components/FeatureCenter";
 import ProfilePage from "./pages/ProfilePage";
 import { StrengthMeter } from "./components/StrengthMeter";
+import { RequireAuth } from "./components/RequireAuth";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -185,33 +186,35 @@ function PasswordGenerator() {
     <section className="section">
       <h2 className="section-title">PQC‑inspired Password Generator</h2>
       <p className="section-sub">Single‑focus generation with strength visualization. Save requires re‑auth (mock).</p>
-      <Card className="mt-4">
-        <CardContent className="p-5">
-          <div className="flex flex-col gap-5 max-w-3xl">
-            <div className="flex items-center gap-3">
-              <Input value={pwd} readOnly className="h-12 mono" />
-              <Button onClick={copy} className="btn-secondary"><Copy size={18} /> Copy</Button>
-              <Button onClick={clearClipboard} className="btn-secondary">Clear</Button>
-            </div>
-            <StrengthMeter value={pwd} />
-            <div className="flex items-center gap-6">
-              <div className="w-64">
-                <div className="text-sm mb-2">Length: {length[0]}</div>
-                <Slider min={8} max={64} value={length} onValueChange={setLength} />
+      <RequireAuth>
+        <Card className="mt-4">
+          <CardContent className="p-5">
+            <div className="flex flex-col gap-5 max-w-3xl">
+              <div className="flex items-center gap-3">
+                <Input value={pwd} readOnly className="h-12 mono" />
+                <Button onClick={copy} className="btn-secondary"><Copy size={18} /> Copy</Button>
+                <Button onClick={clearClipboard} className="btn-secondary">Clear</Button>
               </div>
+              <StrengthMeter value={pwd} />
               <div className="flex items-center gap-6">
-                <label className="flex items-center gap-2 text-sm"><Switch checked={upper} onCheckedChange={setUpper} /> Uppercase</label>
-                <label className="flex items-center gap-2 text-sm"><Switch checked={nums} onCheckedChange={setNums} /> Numbers</label>
-                <label className="flex items-center gap-2 text-sm"><Switch checked={syms} onCheckedChange={setSyms} /> Symbols</label>
+                <div className="w-64">
+                  <div className="text-sm mb-2">Length: {length[0]}</div>
+                  <Slider min={8} max={64} value={length} onValueChange={setLength} />
+                </div>
+                <div className="flex items-center gap-6">
+                  <label className="flex items-center gap-2 text-sm"><Switch checked={upper} onCheckedChange={setUpper} /> Uppercase</label>
+                  <label className="flex items-center gap-2 text-sm"><Switch checked={nums} onCheckedChange={setNums} /> Numbers</label>
+                  <label className="flex items-center gap-2 text-sm"><Switch checked={syms} onCheckedChange={setSyms} /> Symbols</label>
+                </div>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <Button className="btn-primary" onClick={generate}>Generate</Button>
+                <Button className="btn-secondary" onClick={saveWithReauth}>Save</Button>
               </div>
             </div>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <Button className="btn-primary" onClick={generate}>Generate</Button>
-              <Button className="btn-secondary" onClick={saveWithReauth}>Save</Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </RequireAuth>
 
       <Dialog open={reauthOpen} onOpenChange={setReauthOpen}>
         <DialogContent>
@@ -275,8 +278,16 @@ function Home() {
       <main className="relative z-0">
         <Hero />
         <AuthPanel />
-        <section id="vault" className="section pt-0"><VaultManager /></section>
-        <section id="features" className="section pt-0"><FeatureCenter /></section>
+        <section id="vault" className="section pt-0">
+          <RequireAuth>
+            <VaultManager />
+          </RequireAuth>
+        </section>
+        <section id="features" className="section pt-0">
+          <RequireAuth>
+            <FeatureCenter />
+          </RequireAuth>
+        </section>
         <PasswordGenerator />
         <section id="settings"><div className="section-sub"></div></section>
         <Faq />
