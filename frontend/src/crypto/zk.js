@@ -22,23 +22,24 @@ export function getDeviceSalt() {
   return s;
 }
 export async function deriveMK(passphrase, deviceSaltB64) {
-  // Use Argon2id for proper memory-hard key derivation
+  // Use Argon2id for proper memory-hard key derivation via hash-wasm
   const saltBytes = base64ToBuf(deviceSaltB64);
   
-  const result = await argon2.hash({
-    pass: passphrase,
+  // Argon2id parameters: memory cost, iterations, parallelism
+  const hashResult = await argon2id({
+    password: passphrase,
     salt: saltBytes,
-    type: argon2.ArgonType.Argon2id,
-    hashLen: 32,
-    time: 3,        // iterations
-    mem: 65536,     // 64 MB memory
-    parallelism: 1
+    parallelism: 1,
+    iterations: 3,
+    memorySize: 65536, // 64 MB
+    hashLength: 32,
+    outputType: 'binary'
   });
   
   // Import the hash as AES-GCM key
   const key = await crypto.subtle.importKey(
     'raw',
-    result.hash,
+    hashResult,
     { name: 'AES-GCM' },
     false,
     ['encrypt', 'decrypt']
