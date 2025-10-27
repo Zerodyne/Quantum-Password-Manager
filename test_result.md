@@ -239,6 +239,28 @@ frontend:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: PQC Generator working perfectly. Opens in sheet modal, generates cryptographic output using crypto.getRandomValues(), displays hex output correctly. Copy functionality works and shows success toast. Length parameter can be adjusted. Output is properly formatted and displayed in break-all div for long strings."
+  - task: "Auth gating for VaultManager and FeatureCenter"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/RequireAuth.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Auth gating working correctly. When no qp_user in localStorage, VaultManager and FeatureCenter sections show RequireAuth cards with 'Sign in required' message. After signup+signin, qp_user is set in localStorage and window events (storage, qp-user-changed) fire correctly, causing sections to display real content immediately without page refresh. Authentication state management working perfectly."
+  - task: "Profile page meta updates and Emergent removal"
+    implemented: false
+    working: false
+    file: "/app/frontend/public/index.html"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED: Profile page has multiple issues: 1) Page title still shows 'Emergent | Fullstack App' instead of 'QuantSafe', 2) Meta description still says 'A product of emergent.sh', 3) Emergent badge 'Made with Emergent' still visible, 4) External Emergent scripts still loading (assets.emergent.sh/scripts/emergent-main.js), 5) Profile page redirects to home page instead of showing profile content. Header user display ('Hi, username') also not showing after authentication."
 
 metadata:
   created_by: "main_agent"
