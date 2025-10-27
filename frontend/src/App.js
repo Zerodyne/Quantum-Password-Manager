@@ -17,6 +17,8 @@ import { AuthPanel } from "./components/AuthPanel";
 import { PQCGeneratorHome } from "./components/PQCGeneratorHome";
 import { RequireAuth } from "./components/RequireAuth";
 import { PasswordStrengthMeter as StrengthMeter } from "./components/PasswordStrength";
+import { VaultManager } from "./components/VaultManager";
+import { FeatureCenter } from "./components/FeatureCenter";
 import ProfilePage from "./pages/ProfilePage";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import SettingsPage from "./pages/SettingsPage";
