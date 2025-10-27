@@ -20,7 +20,8 @@ const Section = ({ title, children }) => (
 );
 
 export default function ProfilePage() {
-  const [me, setMe] = useState(() => { try { return JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { return null; } });
+  const { user, logout } = useAuth();
+  const me = user;
   const [sub, setSub] = useState(initSubscription());
   const [invoices, setInvoices] = useState(getInvoices());
   const [promo, setPromo] = useState("");
@@ -28,8 +29,6 @@ export default function ProfilePage() {
   const [seats, setSeats] = useState(sub.seats || 1);
   const currentPlan = PLANS.find(p => p.id === sub.planId) || PLANS[0];
   const upcoming = simulateUpcomingInvoice(sub.planId, seats);
-
-  useEffect(() => { setMe(() => { try { return JSON.parse(localStorage.getItem('qp_user')||'null'); } catch { return null; } }); }, []);
 
   const changePlan = async (planId) => {
     const plan = PLANS.find(p=>p.id===planId);
