@@ -59,14 +59,6 @@ export default function SettingsPage() {
 
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="font-semibold">Dark Web Monitoring</div>
-                  <div className="text-sm text-white/70">Monitor for leaked credentials</div>
-                </div>
-                <Switch checked={settings.darkWebMonitoring} onCheckedChange={() => toggleSetting("darkWebMonitoring")} />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
                   <div className="font-semibold">Auto-Lock</div>
                   <div className="text-sm text-white/70">Lock vault after inactivity</div>
                 </div>
