@@ -87,7 +87,6 @@ export default function ProfilePage() {
             <TabsTrigger value="billing">Billing</TabsTrigger>
             <TabsTrigger value="privacy">Privacy</TabsTrigger>
             <TabsTrigger value="sharing">Sharing</TabsTrigger>
-            <TabsTrigger value="integrations">Integrations</TabsTrigger>
             <TabsTrigger value="notifications">Notifications</TabsTrigger>
             <TabsTrigger value="logs">Logs</TabsTrigger>
             <TabsTrigger value="help">Help</TabsTrigger>
