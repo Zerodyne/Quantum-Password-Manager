@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "..
 import { toast } from "sonner";
 import axios from "axios";
 import { initSubscription, saveSubscription, getSubscription, getInvoices, addInvoice, PLANS, simulateUpcomingInvoice } from "../storage/subscriptionMock";
+import { useAuth } from "../contexts/AuthContext";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
