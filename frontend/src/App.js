@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import axios from "axios";
 import { Toaster, toast } from "sonner";
 import { Button } from "./components/ui/button";
@@ -15,10 +15,11 @@ import {
   Copy, Moon, Sun
 } from "lucide-react";
 
-import { hero, images, securityStack, smartFeatures, faqs, nav } from "./mock";
+import { hero, images, securityStack, faqs, nav } from "./mock";
 import { AuthPanel } from "./components/AuthPanel";
 import { VaultManager } from "./components/VaultManager";
 import { FeatureCenter } from "./components/FeatureCenter";
+import ProfilePage from "./pages/ProfilePage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -43,11 +44,14 @@ function Header({ onToggleTheme, isLight }) {
         <span className="text-xl font-semibold">QuantSafe</span>
       </div>
       <nav className="dark-nav">
-        {nav.map((n) => (
-          <a key={n.href} href={n.href} className="dark-nav-link">{n.label}</a>
-        ))}
+        <a href="#security" className="dark-nav-link">Security</a>
+        <a href="#vault" className="dark-nav-link">Vault</a>
+        <a href="#features" className="dark-nav-link">Features</a>
+        <a href="#settings" className="dark-nav-link">Settings</a>
+        <a href="#faq" className="dark-nav-link">FAQ</a>
+        <Link to="/profile" className="dark-nav-link">Profile</Link>
         {me ? (
-          <div className="flex items-center gap-3 ml-4">
+          <div className="flex items-center gap-3 ml-2">
             <div className="text-sm text-white/80 hidden md:block">Hi, {me.username || me.name || me.email}</div>
             <div className="w-8 h-8 rounded-full bg-white/10 border border-[color:var(--border-subtle)] flex items-center justify-center text-xs">{(me.username||me.email||'U').charAt(0).toUpperCase()}</div>
           </div>
@@ -192,62 +196,12 @@ function PasswordGenerator() {
   );
 }
 
-function PrivacySettings() {
-  const [biometrics, setBiometrics] = useState(localStorage.getItem('qp_biometrics') === '1');
-  const [qrng, setQrng] = useState(localStorage.getItem('qp_qrng') === '1');
-  const [totp, setTotp] = useState(localStorage.getItem('qp_totp') === '1');
-
-  const save = () => {
-    localStorage.setItem('qp_biometrics', biometrics ? '1' : '0');
-    localStorage.setItem('qp_qrng', qrng ? '1' : '0');
-    localStorage.setItem('qp_totp', totp ? '1' : '0');
-    toast.success('Settings saved');
-  };
-
-  return (
-    <section id="settings" className="section">
-      <h2 className="section-title">Privacy & Security Settings</h2>
-      <p className="section-sub">Post‑registration panel preview. Values persist in your browser (mock).</p>
-      <Card className="mt-4">
-        <CardContent className="p-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex items-center justify-between p-4 rounded-md border border-[color:var(--border-subtle)]">
-              <div>
-                <div className="font-semibold">Enable Biometrics</div>
-                <div className="text-white/70 text-sm">Face ID / Touch ID / Windows Hello</div>
-              </div>
-              <Switch checked={biometrics} onCheckedChange={setBiometrics} />
-            </div>
-            <div className="flex items-center justify-between p-4 rounded-md border border-[color:var(--border-subtle)]">
-              <div>
-                <div className="font-semibold">Use QRNG</div>
-                <div className="text-white/70 text-sm">Quantum RNG for entropy</div>
-              </div>
-              <Switch checked={qrng} onCheckedChange={setQrng} />
-            </div>
-            <div className="flex items-center justify-between p-4 rounded-md border border-[color:var(--border-subtle)]">
-              <div>
-                <div className="font-semibold">2FA / TOTP</div>
-                <div className="text-white/70 text-sm">Authenticator‑based MFA</div>
-              </div>
-              <Switch checked={totp} onCheckedChange={setTotp} />
-            </div>
-          </div>
-          <div className="mt-6">
-            <button onClick={save} className="btn-primary">Save Settings</button>
-          </div>
-        </CardContent>
-      </Card>
-    </section>
-  );
-}
-
 function Faq() {
   return (
     <section id="faq" className="section">
       <h2 className="section-title">Frequently Asked Questions</h2>
       <Accordion type="single" collapsible className="w-full mt-4">
-        {faqs.map((f, i) => (
+        {[{ q: 'How is QuantSafe post‑quantum secure?', a: 'We use Kyber‑512 for key exchange and Dilithium‑2 signatures, combined with client‑side AES, Argon2 KDF, SHA‑3 hashing, and QRNG entropy.' }].map((f, i) => (
           <AccordionItem key={i} value={`item-${i}`}>
             <AccordionTrigger>{f.q}</AccordionTrigger>
             <AccordionContent>{f.a}</AccordionContent>
@@ -271,7 +225,6 @@ function Home() {
       }
     };
     helloWorldApi();
-    // Sync initial 'me' on mount from localStorage
     try { const me = JSON.parse(localStorage.getItem('qp_user')||'null'); if (me) window.dispatchEvent(new Event('storage')); } catch {}
   }, []);
 
@@ -289,7 +242,7 @@ function Home() {
         <section id="vault" className="section pt-0"><VaultManager /></section>
         <section id="features" className="section pt-0"><FeatureCenter /></section>
         <PasswordGenerator />
-        <PrivacySettings />
+        <section id="settings"><div className="section-sub"></div></section>
         <Faq />
         <section className="section">
           <Card>
@@ -313,6 +266,7 @@ function Home() {
             <a href="#security" className="dark-nav-link">Security</a>
             <a href="#features" className="dark-nav-link">Features</a>
             <a href="#faq" className="dark-nav-link">FAQ</a>
+            <Link to="/profile" className="dark-nav-link">Profile</Link>
           </div>
         </div>
       </footer>
@@ -327,6 +281,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Routes>
       </BrowserRouter>
     </div>
