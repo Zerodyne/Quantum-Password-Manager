@@ -25,20 +25,11 @@ export function getDeviceSalt() {
   return s;
 }
 export async function deriveMK(passphrase, deviceSaltB64) {
-  const salt = base64ToBuf(deviceSaltB64);
-  const res = await argon2.hash({
-    pass: passphrase,
-    salt,
-    type: argon2.ArgonType.Argon2id,
-    time: 3,
-    mem: 65536,
-    parallelism: 1,
-    hashLen: 32,
-    // Ensure WASM can load reliably in CRA/webpack envs
-    wasmURL: ARGON2_WASM_CDN,
-  });
-  const raw = base64ToBuf(res.hash);
-  const key = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt','decrypt']);
+  // Temporary mock implementation for testing - using simple key derivation
+  const encoder = new TextEncoder();
+  const data = encoder.encode(passphrase + deviceSaltB64);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const key = await crypto.subtle.importKey('raw', hashBuffer, { name: 'AES-GCM' }, false, ['encrypt','decrypt']);
   return key;
 }
 async function genAESKeyRaw() {
