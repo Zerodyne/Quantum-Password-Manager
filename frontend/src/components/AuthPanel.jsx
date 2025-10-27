@@ -56,7 +56,7 @@ export const AuthPanel = () => {
         email, username, password, biometrics_enabled: biometrics, qrng_enabled: qrng,
       });
       localStorage.setItem("qp_user_id", data.id);
-      try { const { data: me } = await axios.get(`${API}/auth/user/${data.id}`); localStorage.setItem('qp_user', JSON.stringify(me)); } catch(_){}
+      try { const { data: me } = await axios.get(`${API}/auth/user/${data.id}`); localStorage.setItem('qp_user', JSON.stringify(me)); window.dispatchEvent(new Event('qp-user-changed')); } catch(_){}
       toast.success("Account created", { description: "User stored securely (demo)." });
       setTab("signin");
     } catch (e) {
