@@ -1,5 +1,5 @@
-// Client-side Zero Knowledge crypto helpers (AES-GCM-256 + Argon2id WASM)
-import argon2 from 'argon2-browser';
+// Client-side Zero Knowledge crypto helpers (AES-GCM-256 + Argon2id via hash-wasm)
+import { argon2id } from 'hash-wasm';
 
 function bufToBase64(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf)));
