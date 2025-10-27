@@ -76,6 +76,7 @@ export const AuthPanel = () => {
       const { data } = await axios.post(`${API}/auth/login`, { user, password });
       localStorage.setItem("qp_user_id", data.id);
       toast.success("Signed in", { description: "Session stored locally (demo)." });
+      try { const { data: me } = await axios.get(`${API}/auth/user/${data.id}`); localStorage.setItem('qp_user', JSON.stringify(me)); } catch(_){}
     } catch (e) {
       console.error(e);
       toast.error(e?.response?.data?.detail || "Login failed");
