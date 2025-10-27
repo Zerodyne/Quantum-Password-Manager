@@ -337,6 +337,17 @@ frontend:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Emergent removal mostly successful. Page title is now 'QuantSafe' (not Emergent), no 'Made with Emergent' badges found, no emergent.sh references found in UI text. Header user display working correctly ('Hi, alice_test'). Minor: One Emergent script reference found in bundle.js but this is likely internal webpack bundling and not user-visible. Profile page functionality not fully tested due to session persistence issues but branding cleanup is successful."
+  - task: "Subscription/Pricing page functionality"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/SubscriptionPage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Pricing page functionality working perfectly. All pricing tiers render correctly (Free, Pro, Family, Team, Enterprise). Monthly/Annual toggle works correctly. Team seats adjustment works (can change from 5 to 10 seats). Upgrade buttons work and show mock toast responses gracefully ('Checkout not configured'). Promo code application works and shows success toast ('Promo will apply at checkout'). Page navigation works correctly. All interactive elements functional and responsive."
 
 metadata:
   created_by: "main_agent"
