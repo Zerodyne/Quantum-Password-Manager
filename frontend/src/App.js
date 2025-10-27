@@ -6,7 +6,11 @@ import { Toaster, toast } from "sonner";
 import { Button } from "./components/ui/button";
 import { Card, CardContent } from "./components/ui/card";
 import { Input } from "./components/ui/input";
-import { Moon, Sun } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "./components/ui/dialog";
+import { Slider } from "./components/ui/slider";
+import { Switch } from "./components/ui/switch";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./components/ui/accordion";
+import { Moon, Sun, Copy } from "lucide-react";
 
 import { hero, images } from "./mock";
 import { AuthPanel } from "./components/AuthPanel";
