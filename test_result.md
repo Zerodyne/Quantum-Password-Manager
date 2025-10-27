@@ -267,15 +267,18 @@ frontend:
         comment: "✅ TESTED: Save Settings button works and shows success toast. Settings persist to localStorage correctly. Toggle functionality is **mocked** for UI demo and values persist in browser storage as intended."
   - task: "Vault Manager - Passwords Category"
     implemented: true
-    working: true
+    working: "NA"
     file: "/app/frontend/src/components/VaultManager.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: true
         agent: "testing"
         comment: "✅ TESTED: Passwords category fully functional. Add functionality works - form accepts username, password, URL, notes and saves to localStorage. Edit functionality works - can modify existing entries and save changes. Form validation working properly. Toast notifications show for successful operations. Data persists correctly in localStorage."
+      - working: "NA"
+        agent: "testing"
+        comment: "❌ TESTED: Vault functionality has session persistence issues. Authentication works initially but session is lost when navigating between sections, causing RequireAuth to show again. Argon2-browser webpack polyfill issues resolved with temporary mock implementation. Vault UI renders correctly when authenticated but full vault workflow (add/edit/delete items) could not be completed due to session management issues. Backend vault endpoints are working correctly per previous tests."
   - task: "Vault Manager - Wi-Fi Category"
     implemented: true
     working: true
