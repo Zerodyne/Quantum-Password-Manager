@@ -15,6 +15,8 @@ import { Moon, Sun, Copy } from "lucide-react";
 import { hero, images } from "./mock";
 import { AuthPanel } from "./components/AuthPanel";
 import { PQCGeneratorHome } from "./components/PQCGeneratorHome";
+import { RequireAuth } from "./components/RequireAuth";
+import { PasswordStrengthMeter as StrengthMeter } from "./components/PasswordStrength";
 import ProfilePage from "./pages/ProfilePage";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import SettingsPage from "./pages/SettingsPage";
