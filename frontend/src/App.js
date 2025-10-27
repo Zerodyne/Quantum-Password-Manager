@@ -9,6 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { Input } from "./components/ui/input";
 import { Slider } from "./components/ui/slider";
 import { Switch } from "./components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "./components/ui/dialog";
 import {
   Shield, KeySquare, Fingerprint, CreditCard, ClipboardCheck, Wifi,
   Wallet, Lock, Globe, Activity, Notebook, AlertTriangle, Cpu, Brain, Search, Eye, Radar,
@@ -20,11 +21,10 @@ import { AuthPanel } from "./components/AuthPanel";
 import { VaultManager } from "./components/VaultManager";
 import { FeatureCenter } from "./components/FeatureCenter";
 import ProfilePage from "./pages/ProfilePage";
+import { StrengthMeter } from "./components/StrengthMeter";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
-
-const Icons = { Shield, KeySquare, Fingerprint, CreditCard, ClipboardCheck, Wifi, Wallet, Lock, Globe, Activity, Notebook, AlertTriangle, Cpu, Brain, Search, Eye, Radar };
 
 function Header({ onToggleTheme, isLight }) {
   const [me, setMe] = useState(() => {
@@ -146,38 +146,54 @@ function PasswordGenerator() {
   const [upper, setUpper] = useState(true);
   const [nums, setNums] = useState(true);
   const [syms, setSyms] = useState(true);
+  const [pwd, setPwd] = useState("");
+  const [reauthOpen, setReauthOpen] = useState(false);
+  const [authUser, setAuthUser] = useState("");
+  const [authPass, setAuthPass] = useState("");
 
-  const password = useMemo(() => {
+  const generate = () => {
     const lower = "abcdefghijklmnopqrstuvwxyz";
     const upperS = upper ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "";
     const numbers = nums ? "0123456789" : "";
     const symbols = syms ? "!@#$%^&*()-_=+[]{};:,.<>?" : "";
     const charset = lower + upperS + numbers + symbols;
-    if (!charset) return "";
+    if (!charset) return setPwd("");
     let out = "";
     for (let i = 0; i < length[0]; i++) {
       out += charset.charAt(Math.floor(Math.random() * charset.length));
     }
-    return out;
-  }, [length, upper, nums, syms]);
+    setPwd(out);
+  };
 
-  const copy = async () => {
-    if (!password) return;
-    await navigator.clipboard.writeText(password);
-    toast.success("Password copied");
+  const copy = async () => { if (!pwd) return; await navigator.clipboard.writeText(pwd); toast.success("Copied to clipboard"); };
+  const clearClipboard = async () => { await navigator.clipboard.writeText(""); toast("Clipboard cleared"); };
+
+  const saveWithReauth = () => { setReauthOpen(true); };
+  const confirmSave = async () => {
+    try {
+      const { data } = await axios.post(`${API}/auth/login`, { user: authUser, password: authPass });
+      const list = JSON.parse(localStorage.getItem('qp_saved_passwords')||'[]');
+      const item = { id: Date.now(), value: pwd, createdAt: Date.now(), length: pwd.length };
+      localStorage.setItem('qp_saved_passwords', JSON.stringify([item, ...list].slice(0,50)));
+      toast.success('Saved securely (mock)');
+      setReauthOpen(false);
+      setAuthUser(""); setAuthPass("");
+    } catch (e) { toast.error('Re-auth failed'); }
   };
 
   return (
     <section className="section">
       <h2 className="section-title">PQC‑inspired Password Generator</h2>
-      <p className="section-sub">Client‑side generation. This demo is local‑only and <strong>mocked</strong> for UI.</p>
+      <p className="section-sub">Single‑focus generation with strength visualization. Save requires re‑auth (mock).</p>
       <Card className="mt-4">
         <CardContent className="p-5">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5 max-w-3xl">
             <div className="flex items-center gap-3">
-              <Input value={password} readOnly className="h-12" />
-              <Button onClick={copy} className="btn-primary"><Copy size={18} /> Copy</Button>
+              <Input value={pwd} readOnly className="h-12 mono" />
+              <Button onClick={copy} className="btn-secondary"><Copy size={18} /> Copy</Button>
+              <Button onClick={clearClipboard} className="btn-secondary">Clear</Button>
             </div>
+            <StrengthMeter value={pwd} />
             <div className="flex items-center gap-6">
               <div className="w-64">
                 <div className="text-sm mb-2">Length: {length[0]}</div>
@@ -189,9 +205,29 @@ function PasswordGenerator() {
                 <label className="flex items-center gap-2 text-sm"><Switch checked={syms} onCheckedChange={setSyms} /> Symbols</label>
               </div>
             </div>
+            <div className="mt-2 flex flex-wrap gap-3">
+              <Button className="btn-primary" onClick={generate}>Generate</Button>
+              <Button className="btn-secondary" onClick={saveWithReauth}>Save</Button>
+            </div>
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={reauthOpen} onOpenChange={setReauthOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Re-authentication required</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input placeholder="Email or username" value={authUser} onChange={e=>setAuthUser(e.target.value)} />
+            <Input placeholder="Password" type="password" value={authPass} onChange={e=>setAuthPass(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button className="btn-secondary" onClick={()=>setReauthOpen(false)}>Cancel</Button>
+            <Button className="btn-primary" onClick={confirmSave}>Confirm & Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
