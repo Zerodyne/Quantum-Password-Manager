@@ -387,11 +387,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Session persistence issue in vault"
-    - "Frontend session management fix"
-    - "AuthContext session persistence bug"
-  stuck_tasks:
-    - "Vault Manager - Passwords Category"
+    - "Complete encrypted vault CRUD workflow testing"
+    - "Sign out and sign in flow verification"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
