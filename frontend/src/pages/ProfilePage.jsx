@@ -247,12 +247,6 @@ export default function ProfilePage() {
             </Section>
           </TabsContent>
 
-          <TabsContent value="integrations">
-            <Section title="Integrations & developer tools">
-              <div className="text-sm text-white/70">Stripe, Webhooks, and API tokens will show here after configuration.</div>
-            </Section>
-          </TabsContent>
-
           <TabsContent value="notifications">
             <Section title="Notifications & alerts">
               <label className="flex items-center justify-between p-3 rounded-md border border-[color:var(--border-subtle)] mb-2">
