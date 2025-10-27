@@ -577,6 +577,9 @@ def main():
             test_user_settings(user_id)
             test_recovery_codes(user_id)
     
+    # Test vault CRUD operations
+    test_vault_crud_operations()
+    
     # Database verification
     print("\n" + "=" * 60)
     verify_database_operations()
