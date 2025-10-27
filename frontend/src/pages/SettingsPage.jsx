@@ -11,7 +11,6 @@ export default function SettingsPage() {
     twoFactor: false,
     biometrics: false,
     qrng: false,
-    darkWebMonitoring: true,
     autoLock: true,
     clipboardClear: true,
   });
