@@ -350,6 +350,8 @@ function Home() {
       }
     };
     helloWorldApi();
+    // Sync initial 'me' on mount from localStorage
+    try { const me = JSON.parse(localStorage.getItem('qp_user')||'null'); if (me) window.dispatchEvent(new Event('storage')); } catch {}
   }, []);
 
   useEffect(() => {
