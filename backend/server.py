@@ -239,6 +239,84 @@ async def get_user_public(user_id: str):
 # Include the router in the main app
 app.include_router(api_router)
 
+# ===== Encrypted Vault CRUD =====
+from pydantic import BaseModel
+from typing import Optional, Dict
+
+class VaultItemIn(BaseModel):
+    user_id: str
+    type: str
+    enc_blob: str
+    iv: str
+    wrapped_ik: str
+    ik_iv: str
+    aad_hash: str
+    version: str
+
+class VaultItemOut(BaseModel):
+    id: str
+    user_id: str
+    type: str
+    enc_blob: str
+    iv: str
+    wrapped_ik: str
+    ik_iv: str
+    aad_hash: str
+    version: str
+    created_at: str
+    updated_at: str
+
+class DeleteReq(BaseModel):
+    user_id: str
+
+@api_router.post("/vault/items")
+async def create_vault_item(item: VaultItemIn):
+    doc = item.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    doc["created_at"] = now
+    doc["updated_at"] = now
+    await db.vault_items.insert_one(doc)
+    return {"id": doc["id"]}
+
+@api_router.get("/vault/items")
+async def list_vault_items(user_id: str, type: Optional[str] = None, limit: int = 100):
+    q: Dict[str, str] = {"user_id": user_id}
+    if type:
+        q["type"] = type
+    docs = await db.vault_items.find(q, {"_id": 0}).sort("updated_at", -1).limit(min(limit, 1000)).to_list(length=min(limit, 1000))
+    return {"items": docs}
+
+@api_router.get("/vault/items/{item_id}")
+async def get_vault_item(item_id: str):
+    doc = await db.vault_items.find_one({"id": item_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    return doc
+
+@api_router.put("/vault/items/{item_id}")
+async def update_vault_item(item_id: str, item: VaultItemIn):
+    existing = await db.vault_items.find_one({"id": item_id})
+    if not existing:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    if existing.get("user_id") != item.user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+    patch = item.model_dump()
+    patch["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.vault_items.update_one({"id": item_id}, {"$set": patch})
+    return {"ok": True}
+
+@api_router.delete("/vault/items/{item_id}")
+async def delete_vault_item(item_id: str, body: DeleteReq):
+    existing = await db.vault_items.find_one({"id": item_id})
+    if not existing:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    if existing.get("user_id") != body.user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+    await db.vault_items.delete_one({"id": item_id})
+    return {"ok": True}
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
