@@ -33,7 +33,9 @@ export default function SubscriptionPage() {
   };
 
   return (
-    <div className="dark-container">
+    <>
+      <PageHeader onToggleTheme={toggleTheme} isLight={isLight} />
+      <div className="dark-container pt-16">
       <section className="section">
         <div className="hero">
           <div>
