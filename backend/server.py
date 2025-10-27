@@ -158,6 +158,15 @@ async def generate_recovery(req: RecoveryCodesRequest):
     codes = ["".join(secrets.choice(alphabet) for _ in range(10)) for _ in range(10)]
     # store hashes
     await db.recovery_codes.delete_many({"user_id": req.user_id})
+    docs = [{
+        "user_id": req.user_id,
+        "code_hash": ph.hash(code),
+        "used": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    } for code in codes]
+    if docs:
+        await db.recovery_codes.insert_many(docs)
+    return {"codes": codes}
 
 # ===== Billing (Stripe) Placeholders =====
 from fastapi.responses import JSONResponse
