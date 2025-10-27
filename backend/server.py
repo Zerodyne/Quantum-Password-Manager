@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -27,7 +27,6 @@ api_router = APIRouter(prefix="/api")
 
 from argon2 import PasswordHasher
 from fastapi import HTTPException, status
-from typing import Optional
 import secrets
 import string
 
@@ -42,6 +41,16 @@ class StatusCheck(BaseModel):
 
 class StatusCheckCreate(BaseModel):
     client_name: str
+
+# Public user model for client consumption
+class PublicUser(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    email: str
+    username: str
+    biometrics_enabled: bool = False
+    qrng_enabled: bool = False
+    created_at: str
 
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
@@ -159,6 +168,16 @@ async def generate_recovery(req: RecoveryCodesRequest):
         await db.recovery_codes.insert_many(docs)
     return {"codes": codes}
 
+@api_router.get("/auth/user/{user_id}", response_model=PublicUser)
+async def get_user_public(user_id: str):
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    # Ensure created_at is a string
+    ca = user.get("created_at")
+    if isinstance(ca, datetime):
+        user["created_at"] = ca.isoformat()
+    return PublicUser(**user)
 
 # Include the router in the main app
 app.include_router(api_router)
