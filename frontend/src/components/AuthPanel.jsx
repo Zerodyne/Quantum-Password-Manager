@@ -169,7 +169,23 @@ export const AuthPanel = () => {
                 <form onSubmit={handleSignup} className="mt-4 flex flex-col gap-3">
                   <Input ref={suEmailRef} type="email" placeholder="Email" className="h-12" />
                   <Input ref={suUserRef} placeholder="Username" className="h-12" />
-                  <Input ref={suPassRef} type="password" placeholder="Password" className="h-12" />
+                  <div className="relative">
+                    <Input 
+                      ref={suPassRef} 
+                      type={showSignUpPassword ? "text" : "password"} 
+                      placeholder="Password" 
+                      className="h-12 pr-10" 
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 p-0"
+                      onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                    >
+                      {showSignUpPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </Button>
+                  </div>
                   <div className="text-sm text-white/70">Strength</div>
                   <Progress value={passwordStrength} />
                   <div className="flex items-center gap-6 mt-2">
@@ -191,20 +207,11 @@ export const AuthPanel = () => {
             </Tabs>
           </div>
           <div>
-            <div className="text-lg font-semibold">PQC‑secured Recovery Codes</div>
-            <p className="text-white/70 text-sm mt-1">Generate one‑time recovery codes for account access when MFA is unavailable. For demo, codes are generated server‑side and shown once. Save them securely.</p>
+            <div className="text-lg font-semibold">Quick Access</div>
+            <p className="text-white/70 text-sm mt-1">Once logged in, access your secure vault and password management features.</p>
             <div className="mt-4 flex gap-3">
-              <Button className="btn-secondary" onClick={genRecoveryCodes} disabled={loading}>{loading ? 'Generating...' : 'Generate Codes'}</Button>
-              <Button className="btn-primary" onClick={copyCodes} disabled={!codes.length}>Copy All</Button>
               <Button className="btn-secondary" onClick={saveSettings}>Save Settings</Button>
             </div>
-            {!!codes.length && (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-2 mt-4">
-                {codes.map((c, i) => (
-                  <div key={i} className="px-3 py-2 rounded-md border border-[color:var(--border-subtle)] bg-white/5 select-all">{c}</div>
-                ))}
-              </div>
-            )}
             <div className="mt-8">
               <img src="https://images.unsplash.com/photo-1642796418561-88ab301fcdf9" alt="Quantum circuits" className="w-full h-48 object-cover rounded-md" />
             </div>
