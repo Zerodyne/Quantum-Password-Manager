@@ -202,7 +202,7 @@ export default function ProfilePage() {
                         )}
                       </TableBody>
                     </Table>
-                  </TableContent></Card>
+                  </CardContent></Card>
 
                   <div className="flex gap-2 mt-2">
                     {sub.status!=="canceled" ? (
