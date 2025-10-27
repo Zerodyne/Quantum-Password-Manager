@@ -1,6 +1,8 @@
 // Client-side Zero Knowledge crypto helpers (AES-GCM-256 + Argon2id WASM)
 import * as argon2 from 'argon2-browser';
 
+const ARGON2_WASM_CDN = 'https://cdn.jsdelivr.net/npm/argon2-browser/dist/argon2.wasm';
+
 function bufToBase64(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf)));
 }
@@ -31,7 +33,8 @@ export async function deriveMK(passphrase, deviceSaltB64) {
     mem: 65536,
     parallelism: 1,
     hashLen: 32,
-    distPath: undefined,
+    // Ensure WASM can load reliably in CRA/webpack envs
+    wasmURL: ARGON2_WASM_CDN,
   });
   const raw = base64ToBuf(res.hash);
   const key = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt','decrypt']);

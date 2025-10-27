@@ -1,0 +1,10 @@
+title = "gitleaks config"
+[extend]
+path = ""
+[allowlist]
+  description = "Allow test dummy keys and localhost"
+  regexes = [
+    '''localhost''',
+    '''127\.0\.0\.1''',
+    '''REACT_APP_BACKEND_URL'''
+  ]
