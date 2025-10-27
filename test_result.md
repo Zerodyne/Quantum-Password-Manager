@@ -340,8 +340,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Auth gating verification"
-    - "Profile page meta updates"
+    - "Encrypted Vault CRUD endpoints"
+    - "Auth endpoints verification"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
