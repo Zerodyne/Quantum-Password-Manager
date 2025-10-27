@@ -1,80 +1,75 @@
-# API Contracts for QuantSafe (Phase 1+Billing)
+# API Contracts for QuantSafe (Encrypted Vault + Billing)
 
-Scope: Implement Auth + Settings + Recovery Codes (done). Add Billing endpoints for Stripe (pending keys). All routes are prefixed with /api.
+Scope: Add Encrypted Vault CRUD using client‑side encryption and minimal server metadata. Keep Billing placeholders until Stripe keys are provided.
 
 Base URL
-- Frontend: uses process.env.REACT_APP_BACKEND_URL
-- Backend: runs at 0.0.0.0:8001 (do not hardcode)
+- All backend routes prefixed with /api
+- Frontend uses process.env.REACT_APP_BACKEND_URL
 
 Collections
-- users: { id: string, email: str, username: str, password_hash: str, biometrics_enabled: bool, qrng_enabled: bool, created_at: ISOString, provider?: string, provider_ids?: object, avatar?: string, email_verified?: bool, name?: string }
-- recovery_codes: { user_id: string, code_hash: string, used: bool, created_at: ISOString }
-- subscriptions (future): { user_id, stripe_customer_id, plan_id, status, seats, current_period_end, trial_end, default_payment_method, add_ons: [], invoices: [stripe_invoice_id], portal_url_cache?, created_at }
+- users (existing)
+- recovery_codes (existing)
+- vault_items: {
+  id: string (uuid),
+  user_id: string,
+  type: string,                   # e.g., password, wifi, card, crypto, notes
+  enc_blob: string,               # base64 ciphertext
+  iv: string,                     # base64 12 bytes
+  wrapped_ik: string,             # base64 wrapped item key
+  ik_iv: string,                  # base64 12 bytes for wrapping
+  aad_hash: string,               # hex or base64 of SHA-256 of metadata used as AAD
+  version: string,                # e.g., v1
+  created_at: ISOString,
+  updated_at: ISOString
+}
 
-Auth Endpoints (implemented)
-- POST /api/auth/register { email, username, password, biometrics_enabled?, qrng_enabled? } -> { id }
-- POST /api/auth/login { user, password } -> { id }
-- POST /api/auth/settings { user_id, biometrics_enabled, qrng_enabled } -> { ok: true }
-- POST /api/auth/recovery-codes/generate { user_id } -> { codes: string[] }
-- GET /api/auth/user/{user_id} -> Public user profile
+Vault Endpoints (new)
+1) POST /api/vault/items
+   Request: {
+     user_id: string,
+     type: string,
+     enc_blob: string,
+     iv: string,
+     wrapped_ik: string,
+     ik_iv: string,
+     aad_hash: string,
+     version: string
+   }
+   Response: { id: string }
 
-Billing Endpoints (to implement with Stripe)
-1) POST /api/billing/checkout-session
-   Body: { plan_id: 'free'|'pro'|'family'|'team'|'enterprise', seats?: number, promo_code?: string, billing_email?: string, cadence?: 'monthly'|'annual' }
-   Response: { url: string } (Stripe Checkout URL). Frontend will window.location = url.
+2) GET /api/vault/items
+   Query: user_id: string, type?: string, limit?: number
+   Response: { items: VaultItem[] }
 
-2) POST /api/billing/customer-portal
-   Body: { user_id?: string }
-   Response: { url: string } (Stripe customer portal URL)
+3) GET /api/vault/items/{id}
+   Response: VaultItem
 
-3) GET /api/billing/upcoming-invoice
-   Query: { plan_id, seats?, cadence? }
-   Response: { amount_due: number, currency: string, next_payment_attempt?: ISOString, lines: any[] }
+4) PUT /api/vault/items/{id}
+   Request: same fields as create (all ciphertext fields) + user_id
+   Response: { ok: true }
 
-4) GET /api/billing/invoices
-   Query: { limit?: number }
-   Response: { invoices: Array<{ id, amount_paid, currency, status, hosted_invoice_url, created }> }
-
-5) POST /api/billing/seat-update
-   Body: { delta: number } -> increases/decreases seats (team/family). Returns proration preview.
-
-6) POST /api/billing/apply-coupon
-   Body: { promo_code } -> { valid: boolean, discount?: number }
-
-7) POST /api/billing/webhook
-   Raw body; Headers include Stripe-Signature. Handles events:
-   - checkout.session.completed -> activate subscription, set plan/status, seats, current_period_end
-   - invoice.payment_succeeded -> record invoice
-   - invoice.payment_failed -> set status past_due, enqueue dunning notice
-   - customer.subscription.updated -> status changes (trialing, active, canceled, past_due)
-   - customer.subscription.deleted -> set canceled
-   Responds 200 on success.
-
-8) POST /api/billing/cancel
-   Body: { at_period_end?: boolean } -> cancels sub; updates status
-
-9) POST /api/billing/resume
-   -> resumes/creates subscription per latest plan
-
-Environment Variables (Stripe)
-- STRIPE_SECRET_KEY: sk_test_...
-- STRIPE_PUBLISHABLE_KEY: pk_test_...
-- STRIPE_WEBHOOK_SECRET: whsec_...
-- STRIPE_PRICE_PRO_MONTHLY, STRIPE_PRICE_PRO_ANNUAL
-- STRIPE_PRICE_FAMILY_MONTHLY, STRIPE_PRICE_FAMILY_ANNUAL
-- STRIPE_PRICE_TEAM_MONTHLY, STRIPE_PRICE_TEAM_ANNUAL
-- STRIPE_BILLING_PORTAL_RETURN_URL
-- STRIPE_CHECKOUT_SUCCESS_URL, STRIPE_CHECKOUT_CANCEL_URL
-
-Frontend ↔ Backend Integration
-- ProfilePage billing actions call:
-  - POST /api/billing/checkout-session (redirect)
-  - POST /api/billing/customer-portal (open portal)
-  - GET /api/billing/upcoming-invoice (preview)
-  - GET /api/billing/invoices (history)
-  - POST /api/billing/cancel / resume
-  - POST /api/billing/seat-update
+5) DELETE /api/vault/items/{id}
+   Query/body: user_id
+   Response: { ok: true }
 
 Notes
-- Until keys are provided, billing calls are mocked on frontend and backend endpoints will return 501/placeholder.
-- After enabling Stripe, switch ProfilePage handlers to use returned redirect URLs.
+- Server NEVER stores plaintext. Only minimal non-sensitive fields (type, aad_hash, timestamps).
+- Client computes AAD hash (SHA-256 over chosen metadata; default = type).
+- Item keys (IK) are generated per item (32B), payload encrypted with AES‑GCM‑256 using 12B IV, AAD set to metadata hash bytes; IK is wrapped by MK using AES‑GCM with 12B IV; all values are base64 encoded for transport.
+
+Crypto Choices (confirmed)
+- Cipher: AES‑GCM‑256 (WebCrypto) for payload and key wrapping; 12-byte IV; 32-byte keys; AAD = hash of item metadata
+- KDF: Argon2id wasm (timeCost=3, memory=64MB, parallelism=1, salt=16B, hashLen=32)
+- Key model: device_salt per device (local), per‑item 16B salt via HKDF-Expand with MK if needed
+
+Billing Endpoints (placeholders)
+- /api/billing/* as previously documented; return 501 until Stripe keys provided.
+
+Frontend Integration
+- crypto/zk.js implements: deriveMK(password, deviceSalt), generateIK(), encryptItem({type,payload}, MK) -> {enc_blob, iv, wrapped_ik, ik_iv, aad_hash, version}
+- services/vaultApi.js implements axios calls to the above endpoints with REACT_APP_BACKEND_URL
+- VaultManager uses server when user is signed in; otherwise shows RequireAuth
+
+Testing plan
+- Backend tests (deep_testing_backend_v2): create/list/get/update/delete vault items; ensure plaintext never appears in payload.
+- Frontend sanity: encrypt/decrypt roundtrip locally; create item -> list displays count; update item; delete item.
