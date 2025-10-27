@@ -138,14 +138,27 @@ export const AuthPanel = () => {
                 </div>
                 <form onSubmit={handleSignin} className="mt-4 flex flex-col gap-3">
                   <Input ref={siUserRef} placeholder="Email or username" className="h-12" />
-                  <Input ref={siPassRef} type="password" placeholder="Password" className="h-12" />
+                  <div className="relative">
+                    <Input 
+                      ref={siPassRef} 
+                      type={showSignInPassword ? "text" : "password"} 
+                      placeholder="Password" 
+                      className="h-12 pr-10" 
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 p-0"
+                      onClick={() => setShowSignInPassword(!showSignInPassword)}
+                    >
+                      {showSignInPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </Button>
+                  </div>
                   <div className="flex gap-3">
                     <Button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Signing in...' : 'Sign in'}</Button>
                   </div>
                 </form>
-                <div className="mt-4">
-                  <Button className="btn-secondary" onClick={genRecoveryCodes}>Generate Recovery Codes</Button>
-                </div>
               </TabsContent>
               <TabsContent value="signup" className="mt-4">
                 <div className="flex gap-3 flex-wrap">
